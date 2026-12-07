@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0614" />
+<title>SONG BATTLE — Bollywood Song Guessing Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============================== THEME ============================== */
+:root{
+  --bg:#0a0614;
+  --ink:#f7f2ff;
+  --muted:#a99bc4;
+  --pink:#ff2e88;
+  --violet:#7b2ff7;
+  --gold:#ffd166;
+  --green:#22d3a6;
+  --red:#ff5470;
+  --card:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.13);
+  --shadow:0 18px 50px rgba(0,0,0,.55);
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;color:var(--ink);
+  font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background:var(--bg); overflow-x:hidden;
+  min-height:100dvh;
+}
+body::before{
+  content:"";position:fixed;inset:-20%;z-index:-2;
+  background:
+    radial-gradient(40% 35% at 15% 8%, rgba(255,46,136,.30), transparent 60%),
+    radial-gradient(45% 40% at 88% 12%, rgba(123,47,247,.35), transparent 62%),
+    radial-gradient(50% 45% at 50% 100%, rgba(255,209,102,.14), transparent 65%),
+    linear-gradient(160deg,#0a0614 0%,#120a24 45%,#0a0614 100%);
+  filter:saturate(1.1);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size:26px 26px; opacity:.35;
+  mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 80%);
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,46,136,.45)}50%{box-shadow:0 0 0 18px rgba(255,46,136,0)}}
+@keyframes spinIn{from{transform:scale(.4) rotate(-25deg);opacity:0}to{transform:scale(1) rotate(0)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+/* ============================== LAYOUT ============================== */
+.hidden{display:none !important}
+.screen{
+  display:none; flex-direction:column; gap:14px;
+  width:100%; max-width:940px; margin:0 auto;
+  min-height:100dvh; padding:18px 16px calc(34px + env(safe-area-inset-bottom));
+}
+.screen.active{display:flex;animation:fadeUp .38s cubic-bezier(.2,.8,.2,1)}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.tiny{font-size:12px;color:var(--muted);line-height:1.5}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:-.5px;line-height:1.1}
+h2{font-size:clamp(19px,4.5vw,24px);font-weight:800;letter-spacing:-.2px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grow{flex:1}
+
+/* ============================== TOP BAR ============================== */
+#topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px;max-width:940px;margin:0 auto;width:100%;
+  background:linear-gradient(180deg,rgba(10,6,20,.92),rgba(10,6,20,.55));
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+#topbar .logo{font-weight:900;font-size:15px;letter-spacing:2px;background:linear-gradient(90deg,#fff,#ffb3d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+#topbar .spacer{flex:1}
+.iconbtn{
+  position:relative;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);border-radius:14px;height:42px;min-width:42px;padding:0 12px;
+  font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .15s, background .2s;
+}
+.iconbtn:active{transform:scale(.94)}
+.iconbtn:hover{background:rgba(255,255,255,.1)}
+.badge{
+  position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;
+  border-radius:10px;background:var(--pink);color:#fff;font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(255,46,136,.6);
+}
+
+/* ============================== COMPONENTS ============================== */
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:18px;box-shadow:var(--shadow);
+  backdrop-filter:blur(16px);
+}
+.btn{
+  width:100%;border:0;border-radius:18px;min-height:54px;padding:14px 18px;
+  font-family:inherit;font-weight:800;font-size:16px;letter-spacing:.3px;
+  color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .12s ease, filter .2s, opacity .2s;
+  background:linear-gradient(135deg,var(--pink),var(--violet));
+  box-shadow:0 14px 34px rgba(123,47,247,.4), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.btn:active{transform:scale(.975)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.35)}
+.btn.big{min-height:72px;font-size:21px;letter-spacing:1.6px;border-radius:24px;animation:glow 3.2s infinite}
+.btn.ghost{background:rgba(255,255,255,.07);border:1px solid var(--line);box-shadow:none;font-weight:700}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.btn.sm{min-height:42px;font-size:13px;border-radius:13px;width:auto;padding:0 16px}
+.btn.danger{background:linear-gradient(135deg,#ff5470,#b3203b);box-shadow:0 12px 28px rgba(255,84,112,.28)}
+.btn.gold{background:linear-gradient(135deg,#ffd166,#ff9f1c);color:#2a1800;box-shadow:0 14px 30px rgba(255,159,28,.3)}
+.btn.google{background:#fff;color:#1f1f1f;box-shadow:0 14px 34px rgba(0,0,0,.38);gap:12px}
+.btn.google:active{transform:scale(.975)}
+.btn.google svg{flex:0 0 auto}
+
+.brand{
+  font-weight:900;font-size:clamp(30px,9vw,52px);letter-spacing:3px;line-height:1;
+  background:linear-gradient(100deg,#fff 0%,#ffb3d4 30%,#c9a4ff 65%,#ffd166 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 8px 26px rgba(255,46,136,.25));
+}
+.brand span{display:block;font-size:.62em;letter-spacing:8px;margin-top:6px}
+.tagline{color:var(--muted);font-size:13.5px;line-height:1.55;max-width:420px}
+
+.msg{min-height:18px;font-size:13px;font-weight:600;margin-top:10px;color:var(--red)}
+.msg.ok{color:var(--green)}
+
+/* player rows */
+.playerList{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.prow{
+  display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:16px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);
+  animation:fadeUp .3s ease both;
+}
+.avatar{
+  width:44px;height:44px;border-radius:14px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;color:#fff;letter-spacing:.5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+}
+.pname{font-weight:700;font-size:15px;line-height:1.2;word-break:break-all}
+.pmeta{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-top:2px}
+.dot{width:7px;height:7px;border-radius:50%;background:#5b5273;display:inline-block}
+.dot.on{background:var(--green);box-shadow:0 0 8px rgba(34,211,166,.9)}
+.dot.off{background:#5b5273}
+
+/* tiles */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{
+  text-align:left;border:1px solid var(--line);border-radius:18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+  color:var(--ink);padding:16px;font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:column;gap:4px;transition:transform .15s, background .2s;
+}
+.tile:active{transform:scale(.97)}
+.tile:hover{background:rgba(255,255,255,.1)}
+.tile b{font-size:15px;font-weight:800}
+.tile span{font-size:12px;color:var(--muted)}
+
+/* score chips */
+.scoreStrip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}
+.scoreStrip::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;
+  padding:8px 12px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);font-size:13px;font-weight:700;white-space:nowrap;
+}
+.chip.me{border-color:rgba(255,46,136,.65);background:rgba(255,46,136,.12)}
+.chip .pts{color:var(--gold);font-weight:900}
+.chip.leader{box-shadow:0 0 0 1px rgba(255,209,102,.45)}
+
+/* game */
+.roundHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px}
+.roundHead .rlabel{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.timerWrap{position:relative;width:62px;height:62px;flex:0 0 auto}
+.timerWrap svg{width:62px;height:62px;transform:rotate(-90deg)}
+.timerWrap circle{fill:none;stroke-width:7;stroke-linecap:round}
+.ringBg{stroke:rgba(255,255,255,.1)}
+.ringFg{stroke:url(#tgrad);transition:stroke-dashoffset .13s linear}
+.timerWrap .num{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:19px;color:var(--ink);
+}
+.clueCard{position:relative;overflow:hidden;padding:22px 18px}
+.clueCard::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(120deg,rgba(255,46,136,.16),transparent 45%,rgba(123,47,247,.18));
+  pointer-events:none;
+}
+.clueLabel{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:8px}
+.clueText{font-size:clamp(19px,5vw,26px);font-weight:800;line-height:1.35;letter-spacing:-.2px;position:relative}
+.clueText::before{content:"“";color:rgba(255,255,255,.28);font-size:1.4em;line-height:0;vertical-align:-.18em;margin-right:2px}
+.clueText::after{content:"”";color:rgba(255,255,255,.28);font-size:1.4em;line-height:0;vertical-align:-.25em;margin-left:2px}
+
+.options{display:flex;flex-direction:column;gap:10px}
+.opt{
+  display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+  min-height:60px;padding:12px 15px;border-radius:17px;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.04));
+  color:var(--ink);font-family:inherit;font-size:15.5px;font-weight:700;
+  cursor:pointer;transition:transform .12s, background .2s, border-color .2s, opacity .2s;
+  animation:fadeUp .3s ease both;
+}
+.opt:active{transform:scale(.985)}
+.opt:disabled{cursor:default}
+.opt .key{
+  width:30px;height:30px;flex:0 0 auto;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.1);font-size:13px;font-weight:900;color:#d9ccff;
+}
+.opt.picked{border-color:rgba(255,209,102,.8);background:linear-gradient(180deg,rgba(255,209,102,.2),rgba(255,209,102,.08))}
+.opt.correct{border-color:rgba(34,211,166,.9);background:linear-gradient(180deg,rgba(34,211,166,.25),rgba(34,211,166,.1));box-shadow:0 0 0 2px rgba(34,211,166,.25) inset}
+.opt.wrong{border-color:rgba(255,84,112,.8);background:linear-gradient(180deg,rgba(255,84,112,.2),rgba(255,84,112,.08))}
+.opt.dim{opacity:.42}
+.lockNote{
+  text-align:center;font-size:13px;font-weight:700;color:var(--gold);
+  background:rgba(255,209,102,.1);border:1px dashed rgba(255,209,102,.4);
+  padding:11px;border-radius:14px;
+}
+
+/* countdown */
+#s-count{justify-content:center;align-items:center;text-align:center;gap:22px}
+.countNum{
+  font-size:clamp(110px,32vw,190px);font-weight:900;line-height:1;
+  background:linear-gradient(180deg,#fff,#ff8ec4 55%,#a86bff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 16px 40px rgba(255,46,136,.45));
+}
+.countNum.pop{animation:pop .55s cubic-bezier(.2,1.2,.3,1)}
+.countBarWrap{width:min(320px,80vw);height:7px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+#countBar{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .12s linear}
+
+/* reveal / final */
+.revealCard{text-align:center;padding:26px 18px;animation:spinIn .4s cubic-bezier(.2,1.1,.3,1)}
+.rvLabel{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:10px}
+.rvTitle{font-size:clamp(24px,7vw,36px);font-weight:900;line-height:1.15;
+  background:linear-gradient(100deg,#fff,#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.rvClue{font-size:13px;margin-top:8px}
+.winnerTag{
+  display:inline-flex;align-items:center;gap:8px;margin-top:16px;
+  padding:10px 18px;border-radius:999px;font-weight:800;font-size:14px;
+  background:rgba(34,211,166,.14);border:1px solid rgba(34,211,166,.4);color:#9df5dd;
+  animation:pop .4s ease both;
+}
+.winnerTag.none{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--muted)}
+.scoreList{display:flex;flex-direction:column;gap:9px}
+.sline{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+}
+.sline.first{border-color:rgba(255,209,102,.55);background:linear-gradient(90deg,rgba(255,209,102,.16),rgba(255,209,102,.04))}
+.sline .rank{font-size:15px;width:26px;text-align:center;font-weight:900;color:var(--muted)}
+.sline .rank.gold{color:var(--gold)}
+.sline .sc{margin-left:auto;font-weight:900;font-size:18px;color:var(--gold)}
+.trophy{font-size:clamp(64px,18vw,104px);text-align:center;animation:floaty 2.6s ease-in-out infinite;filter:drop-shadow(0 14px 34px rgba(255,209,102,.35))}
+.finalName{text-align:center;font-size:clamp(30px,9vw,52px);font-weight:900;
+  background:linear-gradient(100deg,#ffd166,#fff 45%,#ffb3d4);
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+
+/* toast */
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:200;display:flex;flex-direction:column;gap:8px;width:min(420px,92vw);pointer-events:none}
+.toast{
+  background:linear-gradient(135deg,rgba(30,18,52,.98),rgba(18,10,34,.98));
+  border:1px solid rgba(255,255,255,.16);border-radius:15px;padding:13px 16px;
+  font-size:13.5px;font-weight:700;box-shadow:0 18px 40px rgba(0,0,0,.6);
+  animation:fadeUp .25s ease both;display:flex;gap:10px;align-items:center;
+}
+.toast.err{border-color:rgba(255,84,112,.55)}
+.toast.ok{border-color:rgba(34,211,166,.5)}
+
+/* confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:150;overflow:hidden}
+.conf{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+
+/* setup */
+#s-setup code{background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px;font-size:12px;color:#ffd166}
+#s-setup pre{
+  background:rgba(0,0,0,.5);border:1px solid var(--line);border-radius:12px;padding:12px;
+  font-size:11px;line-height:1.55;overflow:auto;max-height:280px;color:#cfc3ea;white-space:pre;
+}
+details summary{cursor:pointer;font-weight:800;font-size:14px;padding:8px 0;color:var(--gold)}
+
+@media (min-width:720px){
+  .screen{padding:26px 24px 50px}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opt:last-child:nth-child(odd){grid-column:1/-1}
+  #s-question .clueCard{padding:30px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= TOP BAR ================= -->
+<header id="topbar" class="hidden">
+  <span class="logo">SONG BATTLE</span>
+  <span class="spacer"></span>
+  <button class="iconbtn" id="navPlayers" title="Players">👥</button>
+  <button class="iconbtn" id="navInvites" title="Invitations">📩<span id="navBadge" class="badge hidden">0</span></button>
+  <button class="iconbtn" id="navProfile" title="Profile">🏅</button>
+</header>
+
+<main>
+<!-- ================= SETUP ================= -->
+<section id="s-setup" class="screen">
+  <div class="brand">SONG<span>BATTLE</span></div>
+  <div class="card">
+    <h2>⚙️ One-time setup required</h2>
+    <p class="tiny" style="margin:10px 0 16px">
+      This game is genuinely online: it needs <b>your own Firebase project</b> (free tier is plenty).
+      Open this file in an editor and paste your config into the <code>firebaseConfig</code> object near the top of the script.
+    </p>
+    <ol class="tiny" style="padding-left:18px;line-height:1.9">
+      <li>Go to <b>console.firebase.google.com</b> → Add project.</li>
+      <li>Add a <b>Web app</b> (the <code>&lt;/&gt;</code> icon) and copy the config values.</li>
+      <li><b>Authentication → Sign-in method → Google → Enable.</b></li>
+      <li><b>Firestore Database → Create database</b> (production mode) and paste the Firestore rules below.</li>
+      <li><b>Realtime Database → Create database</b> and paste the RTDB rules below.</li>
+      <li>Authentication → Settings → <b>Authorized domains</b>: add the domain you host the file on.</li>
+    </ol>
+    <details style="margin-top:12px">
+      <summary>Firestore security rules</summary>
+      <pre id="rulesFs">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    match /players/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+    match /invites/{id} {
+      allow read: if signedIn() &&
+        (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update: if signedIn() &&
+        (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow delete: if false;
+    }
+    match /matches/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.auth.uid in request.resource.data.playerIds
+        && request.resource.data.playerIds.size() <= 5;
+      allow update: if signedIn() && (
+        (resource.data.status == 'lobby'
+          && request.resource.data.playerIds.hasAll(resource.data.playerIds)
+          && request.resource.data.playerIds.size() <= 5
+          && request.auth.uid in request.resource.data.playerIds)
+        || request.auth.uid in resource.data.playerIds
+      );
+      allow delete: if signedIn() && request.auth.uid in resource.data.playerIds;
+    }
+  }
+}</pre>
+    </details>
+    <details>
+      <summary>Realtime Database rules</summary>
+      <pre id="rulesRtdb">{
+  "rules": {
+    "status": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    }
+  }
+}</pre>
+    </details>
+    <button class="btn" style="margin-top:16px" onclick="location.reload()">I've added my config — Reload</button>
+  </div>
+</section>
+
+<!-- ================= LOGIN (Google Sign-In) ================= -->
+<section id="s-auth" class="screen">
+  <div style="margin-top:6vh"></div>
+  <div class="brand">SONG<span>BATTLE</span></div>
+  <p class="tagline">Guess the Bollywood song from its opening line. Fastest correct answer takes the round. 10 rounds. 10 seconds each.</p>
+  <div class="card" style="margin-top:8px">
+    <button id="btnGoogle" class="btn google">
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v8.1h12.7c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.8-10.1 6.8-17.2z"/>
+        <path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/>
+        <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.6-5.9c-2 1.4-4.8 2.4-8.2 2.4-6.4 0-11.7-3.7-13.6-8.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/>
+      </svg>
+      Continue with Google
+    </button>
+    <p id="authMsg" class="msg"></p>
+    <p class="tiny center" style="margin-top:12px">One tap with your Google account. Your name, stats and match history follow you to every device.</p>
+  </div>
+</section>
+
+<!-- ================= HOME ================= -->
+<section id="s-home" class="screen">
+  <div style="margin-top:8px">
+    <div class="brand" style="font-size:clamp(26px,7vw,40px)">SONG<span style="letter-spacing:6px">BATTLE</span></div>
+    <h1 style="margin-top:18px">Ready to battle,<br><span id="homeName" style="color:var(--gold)">player</span>?</h1>
+    <p class="tagline" style="margin-top:10px">One opening line. Five options. Ten seconds. First correct answer wins the round.</p>
+  </div>
+  <button id="btnMatch" class="btn big" style="margin-top:6px">⚔️ MATCH</button>
+  <div id="resumeBanner" class="card hidden between" style="padding:14px;align-items:center">
+    <div><b style="font-size:14px">Match in progress</b><div class="tiny" id="resumeSub">Tap to rejoin</div></div>
+    <button id="btnResume" class="btn sm">Rejoin</button>
+  </div>
+  <div class="grid2">
+    <button class="tile" data-go="players">👥<b>Players</b><span>Invite friends</span></button>
+    <button class="tile" data-go="invites">📩<b>Invitations</b><span id="homeInvites">None pending</span></button>
+    <button class="tile" data-go="profile">🏅<b>Profile</b><span id="homeStats">0 wins</span></button>
+    <button class="tile" id="btnHow">❓<b>How to play</b><span>Rules &amp; scoring</span></button>
+  </div>
+  <div class="card" style="margin-top:6px">
+    <div class="tiny"><b style="color:var(--ink)">Song bank:</b> evergreen classics from <i>Kuchh To Log Kahenge</i> to modern hits like <i>Kesariya</i> — romantic, sad, party, friendship, heartbreak, motivational, wedding and more. Hindi film songs only.</div>
+  </div>
+</section>
+
+<!-- ================= PLAYERS ================= -->
+<section id="s-players" class="screen">
+  <div class="between" style="margin-top:6px">
+    <h1 style="font-size:clamp(24px,6vw,32px)">Available players</h1>
+    <button class="iconbtn" id="refreshPlayers">⟳</button>
+  </div>
+  <p class="muted" style="font-size:13px">Everyone registered on this game appears here. Tap <b>Ask to Play</b> to send an invitation.</p>
+  <div id="playersList" class="playerList"></div>
+  <p id="playersEmpty" class="muted center tiny hidden" style="padding:30px 0">No other players yet. Share the game link with family and friends so they can sign up.</p>
+  <button class="btn ghost" data-go="home" style="margin-top:auto">Back home</button>
+</section>
+
+<!-- ================= INVITES ================= -->
+<section id="s-invites" class="screen">
+  <div style="margin-top:6px"><h1 style="font-size:clamp(24px,6vw,32px)">Invitations</h1>
+  <p class="muted" style="font-size:13px">Invitations stay pending for 2 minutes and survive app restarts.</p></div>
+  <h2 style="font-size:15px;letter-spacing:1px;color:var(--muted);margin-top:8px">INCOMING</h2>
+  <div id="incomingList" class="playerList"></div>
+  <p id="incomingEmpty" class="muted tiny" style="padding:6px 2px">No incoming invitations.</p>
+  <h2 style="font-size:15px;letter-spacing:1px;color:var(--muted);margin-top:14px">SENT</h2>
+  <div id="outgoingList" class="playerList"></div>
+  <p id="outgoingEmpty" class="muted tiny" style="padding:6px 2px">No pending sent invitations.</p>
+  <button class="btn ghost" data-go="home" style="margin-top:auto">Back home</button>
+</section>
+
+<!-- ================= LOBBY ================= -->
+<section id="s-lobby" class="screen">
+  <div class="roundHead" style="margin-top:6px">
+    <span class="rlabel">Match lobby</span>
+    <span class="chip" id="lobbyCount">1 / 5</span>
+  </div>
+  <div class="card">
+    <h2>Players</h2>
+    <div id="lobbyPlayers" class="playerList"></div>
+  </div>
+  <p id="lobbyHint" class="muted center" style="font-size:13px">Invite at least one friend to start.</p>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+    <button id="btnStart" class="btn">Start match</button>
+    <button id="btnInviteMore" class="btn ghost">➕ Invite more players</button>
+    <button id="btnLeave" class="btn ghost" style="color:#ff9fb2">Leave lobby</button>
+  </div>
+</section>
+
+<!-- ================= COUNTDOWN ================= -->
+<section id="s-count" class="screen">
+  <p class="rlabel" style="letter-spacing:4px;color:var(--muted);font-weight:800;font-size:12px">GET READY</p>
+  <div id="countNum" class="countNum">3</div>
+  <div class="countBarWrap"><div id="countBar"></div></div>
+  <p class="muted" style="font-size:13px">10 questions · 10 seconds each</p>
+</section>
+
+<!-- ================= QUESTION ================= -->
+<section id="s-question" class="screen">
+  <div class="roundHead">
+    <div>
+      <div class="rlabel">Question</div>
+      <div id="qRound" style="font-weight:900;font-size:18px">1 / 10</div>
+    </div>
+    <div class="timerWrap">
+      <svg viewBox="0 0 100 100">
+        <defs><linearGradient id="tgrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff2e88"/><stop offset="100%" stop-color="#ffd166"/>
+        </linearGradient></defs>
+        <circle class="ringBg" cx="50" cy="50" r="44"/>
+        <circle id="ringFg" class="ringFg" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="0"/>
+      </svg>
+      <span class="num" id="qTime">10</span>
+    </div>
+  </div>
+  <div class="card clueCard">
+    <div class="clueLabel">Opening line</div>
+    <p id="qClue" class="clueText">…</p>
+  </div>
+  <div id="qOptions" class="options"></div>
+  <div id="qLock" class="lockNote hidden">✅ Answer locked — waiting for the others…</div>
+  <div id="qScores" class="scoreStrip"></div>
+</section>
+
+<!-- ================= REVEAL ================= -->
+<section id="s-reveal" class="screen">
+  <div class="roundHead">
+    <span class="rlabel" id="rvRound">Round 1 / 10</span>
+    <span class="chip" id="rvNext">Next in 3</span>
+  </div>
+  <div class="card revealCard">
+    <div class="rvLabel">The song was</div>
+    <h2 id="rvTitle" class="rvTitle">—</h2>
+    <p id="rvClue" class="rvClue muted"></p>
+    <div id="rvWinner" class="winnerTag">—</div>
+  </div>
+  <div id="rvScores" class="scoreList"></div>
+</section>
+
+<!-- ================= FINAL ================= -->
+<section id="s-final" class="screen">
+  <div class="trophy">🏆</div>
+  <h1 id="finalName" class="finalName">Winner</h1>
+  <p class="muted center" id="finalSub">wins SONG BATTLE</p>
+  <div id="finalList" class="scoreList" style="margin-top:8px"></div>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+    <button id="btnRematch" class="btn gold">Rematch</button>
+    <button id="btnFinalHome" class="btn ghost">Back home</button>
+  </div>
+</section>
+
+<!-- ================= PROFILE ================= -->
+<section id="s-profile" class="screen">
+  <div class="card" style="margin-top:6px;display:flex;align-items:center;gap:16px">
+    <div id="profAvatar" class="avatar" style="width:64px;height:64px;font-size:24px;border-radius:20px">S</div>
+    <div>
+      <h1 id="profName" style="font-size:clamp(22px,6vw,30px)">Player</h1>
+      <p class="tiny" id="profSince">Member</p>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card center" style="padding:16px"><div class="muted tiny">MATCHES</div><div id="profMatches" style="font-size:28px;font-weight:900">0</div></div>
+    <div class="card center" style="padding:16px"><div class="muted tiny">WINS</div><div id="profWins" style="font-size:28px;font-weight:900;color:var(--gold)">0</div></div>
+  </div>
+  <h2 style="font-size:15px;letter-spacing:1px;color:var(--muted);margin-top:6px">RECENT MATCHES</h2>
+  <div id="historyList" class="scoreList"></div>
+  <p id="historyEmpty" class="muted tiny">No finished matches yet.</p>
+  <button id="btnLogout" class="btn ghost" style="margin-top:auto;color:#ff9fb2">Log out</button>
+</section>
+</main>
+
+<div id="toasts"></div>
+<div id="confetti"></div>
+
+<!-- ===================================================================
+     APP SCRIPT  —  Firebase v10 modular SDK
+     =================================================================== -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+  getRedirectResult, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, addDoc,
+  onSnapshot, query, where, runTransaction, serverTimestamp, Timestamp,
+  increment
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  getDatabase, ref as rref, set as rset, update as rupdate,
+  onDisconnect, onValue, serverTimestamp as rts
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* ===================================================================
+   1.  CONFIG  —  your Firebase project
+   =================================================================== */
+const firebaseConfig = {
+  apiKey:            "AIzaSyBo4yNamqzZRNv0BqfCcdU-YeTS697tf5s",
+  authDomain:        "songbattle-8918c.firebaseapp.com",
+  databaseURL:       "https://songbattle-default-rtdb.firebaseio.com",
+  projectId:         "songbattle-8918c",
+  storageBucket:     "songbattle-8918c.firebasestorage.app",
+  messagingSenderId: "185678996570",
+  appId:             "1:185678996570:web:82779d9f31fb65bc1f6463"
+};
+const CONFIGURED = !String(firebaseConfig.apiKey).includes("PASTE");
+
+/* ===================================================================
+   2.  SONG LIBRARY — Hindi film songs only (no Punjabi tracks)
+   =================================================================== */
+const CATS = {
+  rom:"Romantic", sad:"Sad & emotional", happy:"Happy & feel-good",
+  party:"Party & dance", friend:"Friendship", heart:"Heartbreak",
+  motiv:"Motivational", wedding:"Wedding & celebration",
+  classic:"Evergreen classic", trending:"Trending"
+};
+
+const SONGS = [
+  /* Romantic */
+  {t:"Tum Hi Ho", c:"rom", clue:"Hum tere bin ab reh nahi sakte"},
+  {t:"Kesariya", c:"rom", clue:"Kesariya tera ishq hai piya"},
+  {t:"Pehla Nasha", c:"rom", clue:"Pehla nasha, pehla khumar"},
+  {t:"Tujhe Dekha To", c:"rom", clue:"Tujhe dekha to ye jaana sanam"},
+  {t:"Kal Ho Naa Ho", c:"rom", clue:"Har ghadi badal rahi hai roop zindagi"},
+  {t:"Suraj Hua Maddham", c:"rom", clue:"Suraj hua maddham, chaand jalne laga"},
+  {t:"Agar Tum Saath Ho", c:"rom", clue:"Pal bhar thehar jaao, dil ye sambhal jaaye"},
+  {t:"Raabta", c:"rom", clue:"Kehte hain khuda ne is jahan mein"},
+  {t:"Muskurane", c:"rom", clue:"Muskurane ki wajah tum ho"},
+  {t:"Tera Ban Jaunga", c:"rom", clue:"Tera ban jaunga, tera ban jaunga"},
+  {t:"Tum Se Hi", c:"rom", clue:"Tum se hi din hota hai"},
+  {t:"Main Agar Kahoon", c:"rom", clue:"Main agar kahoon tumsa haseen"},
+  {t:"Saans", c:"rom", clue:"Saans mein teri saans mili toh"},
+  {t:"Nazm Nazm", c:"rom", clue:"Nazm nazm sa likha hai"},
+
+  /* Sad & emotional */
+  {t:"Channa Mereya", c:"sad", clue:"Accha chalta hoon, duaon mein yaad rakhna"},
+  {t:"Sunn Raha Hai", c:"sad", clue:"Sunn raha hai na tu, ro raha hoon main"},
+  {t:"Kabira", c:"sad", clue:"Kaisi teri khudgarzi"},
+  {t:"Tadap Tadap", c:"sad", clue:"Tadap tadap ke is dil se aah nikalti rahi"},
+  {t:"Dil Deewana", c:"sad", clue:"Dil deewana bin sajna ke maane na"},
+  {t:"Ae Dil Hai Mushkil", c:"sad", clue:"Tu safar mera, hai tu hi meri manzil"},
+  {t:"Phir Bhi Tumko Chaahunga", c:"sad", clue:"Phir bhi tumko chaahunga"},
+  {t:"Bhula Dena", c:"sad", clue:"Bhula dena mujhe, hai alvida tujhe"},
+  {t:"Tujhe Kitna Chahne Lage", c:"sad", clue:"Tujhe kitna chahne lage hum"},
+  {t:"Hamari Adhuri Kahani", c:"sad", clue:"Hamari adhuri kahani"},
+
+  /* Happy & feel-good */
+  {t:"Badtameez Dil", c:"happy", clue:"Badtameez dil, badtameez dil"},
+  {t:"Balam Pichkari", c:"happy", clue:"Balam pichkari jo tune mujhe maari"},
+  {t:"London Thumakda", c:"happy", clue:"London thumakda"},
+  {t:"Ilahi", c:"happy", clue:"Ilahi, ilahi"},
+  {t:"Dil Dhadakne Do", c:"happy", clue:"Dil dhadakne do"},
+  {t:"Kar Gayi Chull", c:"happy", clue:"Kar gayi chull"},
+  {t:"Nachde Ne Saare", c:"happy", clue:"Nachde ne saare"},
+  {t:"Aankh Marey", c:"happy", clue:"Aankh marey, o ladki aankh marey"},
+  {t:"Sweety Tera Drama", c:"happy", clue:"Sweety tera drama"},
+
+  /* Party & dance */
+  {t:"Chammak Challo", c:"party", clue:"Chammak challo"},
+  {t:"Desi Girl", c:"party", clue:"Desi girl, desi girl"},
+  {t:"Sheila Ki Jawani", c:"party", clue:"I'm too sexy for you"},
+  {t:"Munni Badnaam Hui", c:"party", clue:"Munni badnaam hui"},
+  {t:"Ghungroo", c:"party", clue:"Ghungroo toh bandh hai"},
+  {t:"Kamli", c:"party", clue:"Kamli kamli"},
+  {t:"Jai Jai Shivshankar", c:"party", clue:"Jai jai Shivshankar"},
+  {t:"Malhari", c:"party", clue:"Malhari"},
+  {t:"Tamma Tamma Loge", c:"party", clue:"Tamma tamma loge"},
+
+  /* Friendship */
+  {t:"Yeh Dosti", c:"friend", clue:"Yeh dosti hum nahi todenge"},
+  {t:"Tere Jaisa Yaar Kahan", c:"friend", clue:"Tere jaisa yaar kahan"},
+  {t:"Dil Chahta Hai", c:"friend", clue:"Dil chahta hai"},
+  {t:"Khaabon Ke Parinday", c:"friend", clue:"Khaabon ke parinday"},
+  {t:"Jaane Kyun", c:"friend", clue:"Jaane kyun log pyar karte hain"},
+  {t:"Aao Milo Chalein", c:"friend", clue:"Aao milo chalein"},
+
+  /* Heartbreak */
+  {t:"Tujhe Bhula Diya", c:"heart", clue:"Tujhe bhula diya"},
+  {t:"Tere Naam", c:"heart", clue:"Tere naam humne kiya hai jeevan apna saara"},
+  {t:"Tu Chahiye", c:"heart", clue:"Tu chahiye, tu chahiye"},
+  {t:"Woh Lamhe", c:"heart", clue:"Woh lamhe woh baatein"},
+
+  /* Motivational */
+  {t:"Zinda", c:"motiv", clue:"Zinda hoon main"},
+  {t:"Lakshya", c:"motiv", clue:"Rok sako to rok lo"},
+  {t:"Chak De India", c:"motiv", clue:"Chak de India"},
+  {t:"Aashayein", c:"motiv", clue:"Aashayein khile dil ki"},
+  {t:"Kandhon Se Milte Hain", c:"motiv", clue:"Kandhon se milte hain kandhe"},
+  {t:"Sapno Se Bhare Naina", c:"motiv", clue:"Sapno se bhare naina"},
+
+  /* Wedding & celebration */
+  {t:"Mehndi Laga Ke Rakhna", c:"wedding", clue:"Mehndi laga ke rakhna"},
+  {t:"Banno", c:"wedding", clue:"Banno tera swagger laage saxy"},
+  {t:"Maahi Ve", c:"wedding", clue:"Maahi ve"},
+  {t:"Sajna Ji Vari Vari", c:"wedding", clue:"Sajna ji vari vari"},
+  {t:"Joote De Do", c:"wedding", clue:"Joote de do paise le lo"},
+  {t:"Dulhan Hum Le Jayenge", c:"wedding", clue:"Dulhan hum le jayenge"},
+
+  /* Evergreen classics */
+  {t:"Kuchh To Log Kahenge", c:"classic", clue:"Kuchh to log kahenge"},
+  {t:"Lag Ja Gale", c:"classic", clue:"Lag ja gale"},
+  {t:"Mere Sapno Ki Rani", c:"classic", clue:"Mere sapno ki rani"},
+  {t:"Pyar Diwana Hota Hai", c:"classic", clue:"Pyar diwana hota hai"},
+  {t:"Ajeeb Dastan Hai Yeh", c:"classic", clue:"Ajeeb dastan hai yeh"},
+  {t:"Yeh Shaam Mastani", c:"classic", clue:"Yeh shaam mastani"},
+  {t:"Roop Tera Mastana", c:"classic", clue:"Roop tera mastana"},
+  {t:"Dum Maro Dum", c:"classic", clue:"Dum maro dum"},
+  {t:"Kahin Door Jab Din", c:"classic", clue:"Kahin door jab din dhal jaye"},
+  {t:"Chaudhvin Ka Chand", c:"classic", clue:"Chaudhvin ka chaand ho"},
+
+  /* Trending */
+  {t:"Apna Bana Le", c:"trending", clue:"Apna bana le"},
+  {t:"Tere Vaaste", c:"trending", clue:"Tere vaaste falak se main chaand launga"},
+  {t:"Chaleya", c:"trending", clue:"Chaleya"},
+  {t:"Zinda Banda", c:"trending", clue:"Zinda banda"},
+  {t:"Tum Kya Mile", c:"trending", clue:"Tum kya mile"},
+  {t:"Ve Kamleya", c:"trending", clue:"Ve kamleya"},
+  {t:"O Bedardeya", c:"trending", clue:"O bedardeya"},
+  {t:"Sher Khul Gaye", c:"trending", clue:"Sher khul gaye"},
+  {t:"Sahiba", c:"trending", clue:"Sahiba"},
+  {t:"Satranga", c:"trending", clue:"Satranga"}
+];
+
+/* ===================================================================
+   3.  UTILITIES
+   =================================================================== */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOTAL_ROUNDS = 10;
+const ROUND_MS = 10000;
+const REVEAL_MS = 3800;
+const COUNTDOWN_MS = 3300;
+const MAX_PLAYERS = 5;
+const INVITE_TTL = 120000;
+
+function toast(msg, kind=""){
+  const el = document.createElement("div");
+  el.className = "toast " + kind;
+  el.textContent = msg;
+  $("#toasts").appendChild(el);
+  setTimeout(()=>{ el.style.transition="opacity .3s,transform .3s"; el.style.opacity="0"; el.style.transform="translateY(8px)"; }, 2600);
+  setTimeout(()=>el.remove(), 3000);
+}
+
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function shuffleRnd(arr, rnd){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+const AV_COLORS = [
+  "linear-gradient(135deg,#ff2e88,#7b2ff7)",
+  "linear-gradient(135deg,#ff9f1c,#ff2e88)",
+  "linear-gradient(135deg,#22d3a6,#0ea5e9)",
+  "linear-gradient(135deg,#7b2ff7,#3b82f6)",
+  "linear-gradient(135deg,#ffd166,#ff6b6b)",
+  "linear-gradient(135deg,#f472b6,#a78bfa)"
+];
+function avColor(uid){
+  let h = 0; for(const ch of String(uid)) h = (h*31 + ch.charCodeAt(0)) >>> 0;
+  return AV_COLORS[h % AV_COLORS.length];
+}
+function initials(name){
+  const s = String(name||"?").replace(/[^A-Za-z0-9]/g,"");
+  return (s.slice(0,2) || "?").toUpperCase();
+}
+function avatarHtml(uid, name, size){
+  return `<div class="avatar" style="background:${avColor(uid)};${size?`width:${size}px;height:${size}px;font-size:${Math.round(size*0.36)}px`:""}">${esc(initials(name))}</div>`;
+}
+
+/* deterministic question set shared by every client */
+const qCache = new Map();
+function getQuestions(seed){
+  if(qCache.has(seed)) return qCache.get(seed);
+  const rnd = mulberry32(seed >>> 0);
+  const order = shuffleRnd(SONGS.map((_,i)=>i), rnd).slice(0, TOTAL_ROUNDS);
+  const out = order.map(idx => {
+    const song = SONGS[idx];
+    const sameCat = SONGS.filter(s => s.c === song.c && s.t !== song.t);
+    const otherCat = SONGS.filter(s => s.c !== song.c);
+    const distract = [];
+    const take = (pool) => {
+      const p = shuffleRnd(pool, rnd);
+      for(const s of p){
+        if(distract.length >= 4) break;
+        if(s.t === song.t) continue;
+        if(distract.some(d => d.t === s.t)) continue;
+        distract.push(s);
+      }
+    };
+    take(sameCat);
+    if(distract.length < 4) take(otherCat);
+    const titles = distract.slice(0,4).map(s => s.t);
+    const options = shuffleRnd([song.t, ...titles], rnd);
+    return {
+      clue: song.clue,
+      title: song.t,
+      cat: song.c,
+      options,
+      correct: options.indexOf(song.t)
+    };
+  });
+  qCache.set(seed, out);
+  return out;
+}
+
+/* ===================================================================
+   4.  FIREBASE INIT
+   =================================================================== */
+if(!CONFIGURED){
+  document.getElementById("s-setup").classList.add("active");
+  throw new Error("Firebase config missing");
+}
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+const rtdb = getDatabase(app);
+
+/* ===================================================================
+   5.  APP STATE
+   =================================================================== */
+const S = {
+  user:null, name:null, profile:null,
+  allPlayers:[], presence:{},
+  invites:[], sentInvites:[],
+  matchId:null, match:null,
+  unsubMatch:null, unsubInvites:null, unsubPlayers:null, unsubPresence:null,
+  heartbeat:null, advancing:false, statsWritten:new Set(),
+  seenInviteIds:new Set(), firstInviteLoad:true
+};
+
+let currentScreen = "";
+let lastQuestionRound = -1;
+let lastRevealKey = "";
+
+function setScreen(id){
+  if(currentScreen === id) return;
+  $$(".screen").forEach(s => s.classList.remove("active"));
+  const el = document.getElementById(id);
+  if(el) el.classList.add("active");
+  currentScreen = id;
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function showTopbar(on){ $("#topbar").classList.toggle("hidden", !on); }
+
+/* ===================================================================
+   6.  AUTHENTICATION  —  Google Sign-In
+   =================================================================== */
+
+/* Builds a sanitised 3–14 char username from the Google display name. */
+function suggestUsername(user){
+  const raw = user.displayName || (user.email || "").split("@")[0] || "Player";
+  let base = String(raw).replace(/[^A-Za-z0-9]/g, "").slice(0, 12);
+  if(base.length < 3) base = ("SB" + String(user.uid).slice(0, 8)).replace(/[^A-Za-z0-9]/g, "").slice(0, 12);
+  return base;
+}
+
+/* Creates the player profile + reserves a unique username, once per Google account.
+   If the display name is already reserved by someone else, appends 2..10 automatically. */
+async function ensureProfile(user){
+  const pref = doc(db, "players", user.uid);
+  const existing = await getDoc(pref);
+  if(existing.exists()) return existing.data();
+
+  const base = suggestUsername(user);
+  const candidates = [base];
+  for(let i = 2; i <= 10; i++) candidates.push((base.slice(0, 11) + i).slice(0, 14));
+
+  for(const cand of candidates){
+    const lc = cand.toLowerCase();
+    const unameRef = doc(db, "usernames", lc);
+
+    let created;
+    try{
+      created = await runTransaction(db, async (tx) => {
+        const uSnap = await tx.get(unameRef);
+        if(uSnap.exists()) return null;             // name taken → try next
+        const pSnap = await tx.get(pref);
+        if(pSnap.exists()) return pSnap.data();     // created by another tab
+        const profile = {
+          name: cand,
+          nameLower: lc,
+          email: user.email || null,
+          photoURL: user.photoURL || null,
+          createdAt: serverTimestamp(),
+          matchesPlayed: 0, wins: 0, bestScore: 0
+        };
+        tx.set(unameRef, { uid: user.uid, name: cand });
+        tx.set(pref, profile);
+        return profile;
+      });
+    }catch(e){
+      // real error (permissions, network) — bubble up so caller sees it
+      console.error("ensureProfile error:", e);
+      throw e;
+    }
+
+    if(created) return created;
+  }
+  throw new Error("Could not create a unique username. Please try again.");
+}
+
+$("#btnGoogle").onclick = async () => {
+  const btn = $("#btnGoogle");
+  const msg = $("#authMsg");
+  btn.disabled = true;
+  msg.className = "msg";
+  msg.textContent = "";
+  try{
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    await signInWithPopup(auth, provider);
+  }catch(err){
+    if(err.code === "auth/popup-blocked"){
+      try{ await signInWithRedirect(auth, new GoogleAuthProvider()); return; }
+      catch(e2){ /* fall through */ }
+      msg.textContent = "Your browser blocked the sign-in popup. Allow popups and try again.";
+    }else if(err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request"){
+      msg.textContent = "Sign-in cancelled. Tap the button again.";
+    }else if(err.code === "auth/operation-not-allowed" || err.code === "auth/configuration-not-found"){
+      msg.textContent = "Google sign-in is not enabled. Enable it in Firebase → Authentication → Sign-in method → Google.";
+    }else if(err.code === "auth/unauthorized-domain"){
+      msg.textContent = "This domain is not authorized. Add it in Firebase → Authentication → Settings → Authorized domains.";
+    }else{
+      msg.textContent = err.message || "Google sign-in failed. Please try again.";
+    }
+  }finally{
+    btn.disabled = false;
+  }
+};
+
+/* Finishes sign-in if the browser used the redirect flow (some mobile browsers). */
+getRedirectResult(auth).catch(err => console.warn("redirect result", err));
+
+/* ===================================================================
+   7.  AUTH STATE
+   =================================================================== */
+onAuthStateChanged(auth, async (user) => {
+  if(!user){
+    showTopbar(false);
+    detachAll();
+    S.user = null; S.name = null; S.profile = null; S.matchId = null; S.match = null;
+    setScreen("s-auth");
+    return;
+  }
+  S.user = user;
+  try{
+    S.profile = await ensureProfile(user);
+    S.name = S.profile.name || "Player";
+    $("#homeName").textContent = S.name;
+    $("#homeStats").textContent = `${S.profile.wins || 0} wins · ${S.profile.matchesPlayed || 0} matches`;
+    showTopbar(true);
+    startPresence(user.uid, S.name);
+    startPlayersListener();
+    startInvitesListener();
+    setScreen("s-home");
+
+    /* reconnect to an unfinished match */
+    if(S.profile.matchId){
+      attachMatch(S.profile.matchId);
+    }
+  }catch(e){
+    console.error(e);
+    toast("Could not load your profile. Check Firestore rules.", "err");
+  }
+});
+
+async function doLogout(){
+  try{
+    if(S.user){
+      await rset(rref(rtdb, "status/" + S.user.uid), { name:S.name, online:false, ts:rts() });
+    }
+  }catch(e){}
+  detachAll();
+  await signOut(auth);
+}
+$("#btnLogout").onclick = doLogout;
+
+/* ===================================================================
+   8.  PRESENCE (RTDB onDisconnect = server-side offline)
+   =================================================================== */
+function startPresence(uid, name){
+  const sref = rref(rtdb, "status/" + uid);
+  rset(sref, { name, online:true, ts:rts() }).catch(console.warn);
+  onDisconnect(sref).set({ name, online:false, ts:rts() }).catch(console.warn);
+  clearInterval(S.heartbeat);
+  S.heartbeat = setInterval(() => {
+    rupdate(sref, { ts: rts(), online:true, name }).catch(()=>{});
+  }, 25000);
+}
+
+/* ===================================================================
+   9.  REGISTERED PLAYERS + ONLINE STATUS
+   =================================================================== */
+function startPlayersListener(){
+  if(S.unsubPlayers) S.unsubPlayers();
+  S.unsubPlayers = onSnapshot(collection(db, "players"), snap => {
+    S.allPlayers = snap.docs.map(d => ({ uid:d.id, ...d.data() }));
+    renderPlayers();
+  }, err => console.warn("players listener", err));
+
+  if(S.unsubPresence) S.unsubPresence();
+  S.unsubPresence = onValue(rref(rtdb, "status"), snap => {
+    S.presence = snap.val() || {};
+    renderPlayers();
+  });
+}
+
+function isOnline(uid){ return !!S.presence[uid]?.online; }
+
+function renderPlayers(){
+  const list = $("#playersList");
+  if(!list || !S.user) return;
+  const others = S.allPlayers
+    .filter(p => p.uid !== S.user.uid)
+    .sort((a,b) => (isOnline(b.uid)?1:0) - (isOnline(a.uid)?1:0) || String(a.name).localeCompare(String(b.name)));
+
+  $("#playersEmpty").classList.toggle("hidden", others.length > 0);
+  list.innerHTML = others.map(p => `
+    <div class="prow">
+      ${avatarHtml(p.uid, p.name)}
+      <div class="grow">
+        <div class="pname">${esc(p.name)}</div>
+        <div class="pmeta"><span class="dot ${isOnline(p.uid)?"on":"off"}"></span>${isOnline(p.uid)?"Online":"Offline"} · ${p.wins||0} wins</div>
+      </div>
+      <button class="btn sm" data-invite="${esc(p.uid)}" data-name="${esc(p.name)}">Ask to Play</button>
+    </div>`).join("");
+
+  list.querySelectorAll("[data-invite]").forEach(btn => {
+    btn.onclick = () => sendInvite(btn.dataset.invite, btn.dataset.name, btn);
+  });
+}
+
+/* ===================================================================
+   10.  INVITATIONS
+   =================================================================== */
+function startInvitesListener(){
+  if(S.unsubInvites) S.unsubInvites();
+  const q1 = query(collection(db, "invites"), where("to", "==", S.user.uid));
+  S.unsubInvites = onSnapshot(q1, snap => {
+    const now = Date.now();
+    const all = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    S.invites = all.filter(i => i.status === "pending" && (i.expiresAt?.toMillis?.() || 0) > now);
+    renderInvites();
+    updateInviteBadge();
+
+    if(!S.firstInviteLoad){
+      for(const inv of S.invites){
+        if(!S.seenInviteIds.has(inv.id)){
+          S.seenInviteIds.add(inv.id);
+          toast(`📩 ${inv.fromName} invited you to a match!`, "ok");
+          if("Notification" in window && Notification.permission === "granted" && document.hidden){
+            try{ new Notification("SONG BATTLE", { body: `${inv.fromName} wants to play!` }); }catch(e){}
+          }
+        }
+      }
+    }
+    S.firstInviteLoad = false;
+  }, err => console.warn("invites listener", err));
+
+  const q2 = query(collection(db, "invites"), where("from", "==", S.user.uid));
+  onSnapshot(q2, snap => {
+    const now = Date.now();
+    S.sentInvites = snap.docs.map(d => ({ id:d.id, ...d.data() }))
+      .filter(i => i.status === "pending" && (i.expiresAt?.toMillis?.() || 0) > now);
+    renderInvites();
+  }, err => console.warn("sent invites", err));
+}
+
+function updateInviteBadge(){
+  const n = S.invites.length;
+  const b = $("#navBadge");
+  b.textContent = n;
+  b.classList.toggle("hidden", n === 0);
+  $("#homeInvites").textContent = n ? `${n} pending` : "None pending";
+}
+
+function renderInvites(){
+  const inc = $("#incomingList"), out = $("#outgoingList");
+  if(!inc || !S.user) return;
+
+  inc.innerHTML = S.invites.map(inv => `
+    <div class="prow">
+      ${avatarHtml(inv.from, inv.fromName)}
+      <div class="grow">
+        <div class="pname">${esc(inv.fromName)}</div>
+        <div class="pmeta">Wants to play SONG BATTLE</div>
+      </div>
+      <button class="btn sm" data-accept="${esc(inv.id)}">Accept</button>
+      <button class="btn sm ghost" data-decline="${esc(inv.id)}">Decline</button>
+    </div>`).join("");
+  $("#incomingEmpty").classList.toggle("hidden", S.invites.length > 0);
+
+  out.innerHTML = S.sentInvites.map(inv => `
+    <div class="prow">
+      ${avatarHtml(inv.to, inv.toName)}
+      <div class="grow">
+        <div class="pname">${esc(inv.toName)}</div>
+        <div class="pmeta">Waiting for reply…</div>
+      </div>
+      <span class="chip">Pending</span>
+    </div>`).join("");
+  $("#outgoingEmpty").classList.toggle("hidden", S.sentInvites.length > 0);
+
+  inc.querySelectorAll("[data-accept]").forEach(b => b.onclick = () => acceptInvite(b.dataset.accept, b));
+  inc.querySelectorAll("[data-decline]").forEach(b => b.onclick = () => declineInvite(b.dataset.decline, b));
+}
+
+async function ensureLobby(){
+  if(S.matchId && S.match && S.match.status === "lobby" && S.match.playerIds?.includes(S.user.uid)){
+    return S.matchId;
+  }
+  const pSnap = await getDoc(doc(db, "players", S.user.uid));
+  const mid = pSnap.data()?.matchId;
+  if(mid){
+    const mSnap = await getDoc(doc(db, "matches", mid));
+    if(mSnap.exists()){
+      const m = mSnap.data();
+      if(m.status === "lobby" && m.playerIds?.includes(S.user.uid)){
+        attachMatch(mid);
+        return mid;
+      }
+    }
+  }
+  return await createLobby();
+}
+
+async function createLobby(){
+  const mref = doc(collection(db, "matches"));
+  const payload = {
+    host: S.user.uid,
+    hostName: S.name,
+    status: "lobby",
+    seed: Math.floor(Math.random() * 2 ** 31),
+    maxPlayers: MAX_PLAYERS,
+    createdAt: serverTimestamp(),
+    playerIds: [S.user.uid],
+    players: { [S.user.uid]: { name: S.name, score: 0, joinedAt: Date.now() } },
+    round: 0,
+    answers: {},
+    roundWinner: null,
+    lastWinner: null
+  };
+  await setDoc(mref, payload);
+  await setDoc(doc(db, "players", S.user.uid), { matchId: mref.id }, { merge: true });
+  attachMatch(mref.id);
+  return mref.id;
+}
+
+async function sendInvite(toUid, toName, btn){
+  if(toUid === S.user.uid) return;
+  if(btn){ btn.disabled = true; btn.textContent = "Sending…"; }
+  try{
+    const matchId = await ensureLobby();
+    const mSnap = await getDoc(doc(db, "matches", matchId));
+    const m = mSnap.data();
+    if(!m || m.status !== "lobby"){ toast("Match already started.", "err"); return; }
+    if(m.playerIds.length >= MAX_PLAYERS){ toast("Lobby is full (5 players).", "err"); return; }
+
+    await addDoc(collection(db, "invites"), {
+      from: S.user.uid,
+      fromName: S.name,
+      to: toUid,
+      toName: toName,
+      matchId,
+      status: "pending",
+      createdAt: serverTimestamp(),
+      expiresAt: Timestamp.fromMillis(Date.now() + INVITE_TTL)
+    });
+    toast(`Invitation sent to ${toName}`, "ok");
+  }catch(e){
+    console.error(e);
+    toast("Could not send invitation.", "err");
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = "Ask to Play"; }
+  }
+}
+
+async function acceptInvite(inviteId, btn){
+  if(btn){ btn.disabled = true; btn.textContent = "Joining…"; }
+  try{
+    let joinedMatchId = null;
+    await runTransaction(db, async (tx) => {
+      const iref = doc(db, "invites", inviteId);
+      const iSnap = await tx.get(iref);
+      if(!iSnap.exists()) throw new Error("Invitation no longer exists.");
+      const inv = iSnap.data();
+      if(inv.status !== "pending") throw new Error("Invitation already used.");
+      if(inv.to !== S.user.uid) throw new Error("This invitation is not for you.");
+
+      const mref = doc(db, "matches", inv.matchId);
+      const mSnap = await tx.get(mref);
+      if(!mSnap.exists()) throw new Error("That match no longer exists.");
+      const m = mSnap.data();
+      if(m.status !== "lobby") throw new Error("That match already started.");
+      if(m.playerIds.length >= MAX_PLAYERS) throw new Error("Match is full (5 players).");
+
+      joinedMatchId = inv.matchId;
+
+      if(!m.playerIds.includes(S.user.uid)){
+        const players = { ...m.players, [S.user.uid]: { name: S.name, score: 0, joinedAt: Date.now() } };
+        tx.update(mref, { players, playerIds: [...m.playerIds, S.user.uid] });
+      }
+      tx.update(iref, { status: "accepted" });
+      tx.set(doc(db, "players", S.user.uid), { matchId: inv.matchId }, { merge: true });
+    });
+    toast("Joined the match!", "ok");
+    if(joinedMatchId) attachMatch(joinedMatchId);
+  }catch(e){
+    toast(e.message || "Could not join.", "err");
+    if(btn){ btn.disabled = false; btn.textContent = "Accept"; }
+  }
+}
+
+async function declineInvite(inviteId, btn){
+  if(btn){ btn.disabled = true; btn.textContent = "…"; }
+  try{
+    await updateDoc(doc(db, "invites", inviteId), { status: "declined" });
+    toast("Invitation declined.");
+  }catch(e){
+    toast("Could not decline.", "err");
+  }
+}
+
+/* ===================================================================
+   11.  MATCH SUBSCRIPTION + ROUTING
+   =================================================================== */
+function attachMatch(matchId){
+  if(S.unsubMatch) S.unsubMatch();
+  S.matchId = matchId;
+  lastQuestionRound = -1;
+  lastRevealKey = "";
+  S.unsubMatch = onSnapshot(doc(db, "matches", matchId), snap => {
+    if(!snap.exists()){
+      detachMatch();
+      setScreen("s-home");
+      return;
+    }
+    S.match = { id: snap.id, ...snap.data() };
+    if(S.match.status === "finished") recordStats(S.match);
+    renderMatch();
+  }, err => {
+    console.warn("match listener", err);
+    toast("Lost connection to the match.", "err");
+  });
+}
+
+function detachMatch(){
+  if(S.unsubMatch){ S.unsubMatch(); S.unsubMatch = null; }
+  S.matchId = null; S.match = null;
+  lastQuestionRound = -1; lastRevealKey = "";
+}
+
+function detachAll(){
+  detachMatch();
+  if(S.unsubPlayers){ S.unsubPlayers(); S.unsubPlayers = null; }
+  if(S.unsubPresence){ S.unsubPresence(); S.unsubPresence = null; }
+  if(S.unsubInvites){ S.unsubInvites(); S.unsubInvites = null; }
+  clearInterval(S.heartbeat);
+}
+
+function renderMatch(){
+  const d = S.match;
+  if(!d){ setScreen("s-home"); return; }
+
+  if(d.status === "lobby"){
+    renderLobby(d);
+    setScreen("s-lobby");
+  }else if(d.status === "countdown"){
+    setScreen("s-count");
+  }else if(d.status === "question"){
+    if(lastQuestionRound !== d.round){ renderQuestion(d); lastQuestionRound = d.round; }
+    else { renderScoreStrip($("#qScores"), d); }
+    setScreen("s-question");
+  }else if(d.status === "reveal"){
+    const key = d.round + ":" + (d.roundWinner || "none");
+    if(key !== lastRevealKey){ renderReveal(d); lastRevealKey = key; }
+    setScreen("s-reveal");
+  }else if(d.status === "finished"){
+    renderFinal(d);
+    setScreen("s-final");
+  }
+}
+
+/* ===================================================================
+   12.  LOBBY
+   =================================================================== */
+function renderLobby(d){
+  const ids = d.playerIds || [];
+  $("#lobbyCount").textContent = `${ids.length} / ${MAX_PLAYERS}`;
+  $("#lobbyPlayers").innerHTML = ids.map(uid => {
+    const p = d.players[uid] || { name:"Player", score:0 };
+    const hostTag = uid === d.host ? `<span class="chip" style="padding:3px 9px;font-size:10px">HOST</span>` : "";
+    const meTag = uid === S.user.uid ? `<span class="chip" style="padding:3px 9px;font-size:10px;border-color:rgba(255,46,136,.6)">YOU</span>` : "";
+    return `<div class="prow">
+      ${avatarHtml(uid, p.name)}
+      <div class="grow"><div class="pname">${esc(p.name)}</div>
+        <div class="pmeta"><span class="dot ${isOnline(uid)?"on":"off"}"></span>${isOnline(uid)?"Online":"Offline"}</div></div>
+      ${hostTag}${meTag}
+    </div>`;
+  }).join("");
+
+  const isHost = d.host === S.user.uid;
+  const enough = ids.length >= 2;
+  $("#btnStart").classList.toggle("hidden", !isHost);
+  $("#btnStart").disabled = !enough;
+  $("#btnStart").textContent = enough ? "Start match (10 rounds)" : "Waiting for players…";
+  $("#lobbyHint").textContent = isHost
+    ? (enough ? "Everyone ready? Start the battle!" : "Invite at least one friend to start.")
+    : "Waiting for the host to start the match…";
+  $("#btnInviteMore").textContent = ids.length >= MAX_PLAYERS ? "Lobby full (5/5)" : "➕ Invite more players";
+  $("#btnInviteMore").disabled = ids.length >= MAX_PLAYERS;
+}
+
+$("#btnStart").onclick = async () => {
+  if(!S.matchId) return;
+  const btn = $("#btnStart");
+  btn.disabled = true;
+  try{
+    await runTransaction(db, async (tx) => {
+      const mref = doc(db, "matches", S.matchId);
+      const snap = await tx.get(mref);
+      if(!snap.exists()) throw new Error("Match gone.");
+      const m = snap.data();
+      if(m.status !== "lobby") return;
+      if(m.host !== S.user.uid) throw new Error("Only the host can start.");
+      if(m.playerIds.length < 2) throw new Error("Need at least 2 players.");
+      tx.update(mref, {
+        status: "countdown",
+        countdownEndsAt: Timestamp.fromMillis(Date.now() + COUNTDOWN_MS),
+        round: 0,
+        answers: {},
+        roundWinner: null,
+        revealEndsAt: null,
+        startedAt: serverTimestamp()
+      });
+    });
+  }catch(e){
+    toast(e.message || "Could not start.", "err");
+    btn.disabled = false;
+  }
+};
+
+$("#btnInviteMore").onclick = () => {
+  renderPlayers();
+  setScreen("s-players");
+};
+
+$("#btnLeave").onclick = async () => {
+  if(!S.matchId) { setScreen("s-home"); return; }
+  try{
+    const mid = S.matchId;
+    await runTransaction(db, async (tx) => {
+      const mref = doc(db, "matches", mid);
+      const snap = await tx.get(mref);
+      if(!snap.exists()) return;
+      const m = snap.data();
+      if(m.status !== "lobby") throw new Error("Match already started — you can't leave now.");
+      const ids = (m.playerIds || []).filter(u => u !== S.user.uid);
+      const players = { ...m.players };
+      delete players[S.user.uid];
+      if(ids.length === 0){ tx.delete(mref); return; }
+      const patch = { playerIds: ids, players };
+      if(m.host === S.user.uid){ patch.host = ids[0]; patch.hostName = players[ids[0]]?.name || "Player"; }
+      tx.update(mref, patch);
+    });
+    await setDoc(doc(db, "players", S.user.uid), { matchId: null }, { merge: true });
+  }catch(e){
+    toast(e.message || "Could not leave.", "err");
+    return;
+  }
+  detachMatch();
+  setScreen("s-home");
+};
+
+/* ===================================================================
+   13.  QUESTION
+   =================================================================== */
+function renderQuestion(d){
+  const qs = getQuestions(d.seed);
+  const q = qs[d.round];
+  if(!q){ return; }
+
+  $("#qRound").textContent = `${d.round + 1} / ${TOTAL_ROUNDS}`;
+  $("#qClue").textContent = q.clue;
+
+  const myAns = d.answers?.[d.round]?.[S.user.uid];
+  const locked = !!myAns;
+
+  const wrap = $("#qOptions");
+  wrap.innerHTML = q.options.map((title, i) => `
+    <button class="opt" data-idx="${i}" style="animation-delay:${i*40}ms">
+      <span class="key">${String.fromCharCode(65+i)}</span>
+      <span>${esc(title)}</span>
+    </button>`).join("");
+
+  wrap.querySelectorAll(".opt").forEach(btn => {
+    const idx = Number(btn.dataset.idx);
+    if(locked){
+      btn.disabled = true;
+      if(idx === myAns.choice) btn.classList.add("picked");
+      if(idx !== myAns.choice) btn.classList.add("dim");
+    }else{
+      btn.onclick = () => chooseAnswer(idx, q);
+    }
+  });
+
+  $("#qLock").classList.toggle("hidden", !locked);
+  if(locked) $("#qLock").textContent = myAns.correct
+    ? "✅ Correct! Waiting for the round to close…"
+    : "❌ Locked in — waiting for the round to close…";
+
+  renderScoreStrip($("#qScores"), d);
+  updateTimerVisual(d);
+}
+
+async function chooseAnswer(idx, q){
+  if(!S.match || S.match.status !== "question") return;
+  if(S.match.answers?.[S.match.round]?.[S.user.uid]) return;
+
+  const buttons = $$("#qOptions .opt");
+  buttons.forEach(b => b.disabled = true);
+  buttons[idx]?.classList.add("picked");
+  $("#qLock").classList.remove("hidden");
+  $("#qLock").textContent = "Sending your answer…";
+
+  const correct = idx === q.correct;
+  try{
+    await submitAnswer(idx, correct);
+  }catch(e){
+    toast("Answer not accepted.", "err");
+  }
+}
+
+async function submitAnswer(choice, correct){
+  const mid = S.matchId;
+  const uid = S.user.uid;
+  const mref = doc(db, "matches", mid);
+
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(mref);
+    if(!snap.exists()) throw new Error("Match gone.");
+    const d = snap.data();
+    if(d.status !== "question") throw new Error("Round closed.");
+    if(d.roundWinner) throw new Error("Round already won.");
+
+    const round = d.round;
+    const roundAnswers = { ...(d.answers?.[round] || {}) };
+    if(roundAnswers[uid]) throw new Error("Already answered.");
+
+    const now = Date.now();
+    if(d.deadline && now > d.deadline.toMillis() + 150) throw new Error("Too late.");
+
+    roundAnswers[uid] = { choice, correct, at: now };
+    const patch = { answers: { ...(d.answers || {}), [round]: roundAnswers } };
+
+    if(correct){
+      patch.roundWinner = uid;
+      patch.status = "reveal";
+      patch.revealEndsAt = Timestamp.fromMillis(now + REVEAL_MS);
+      patch.lastWinner = { uid, name: d.players[uid]?.name || "Player", round };
+      const players = { ...d.players };
+      players[uid] = { ...players[uid], score: (players[uid]?.score || 0) + 1 };
+      patch.players = players;
+    }
+    tx.update(mref, patch);
+  });
+}
+
+/* ===================================================================
+   14.  REVEAL
+   =================================================================== */
+function renderReveal(d){
+  const qs = getQuestions(d.seed);
+  const q = qs[d.round];
+
+  $("#rvRound").textContent = `Round ${d.round + 1} / ${TOTAL_ROUNDS}`;
+  $("#rvTitle").textContent = q?.title || "—";
+  $("#rvClue").textContent = `“${q?.clue || ""}”  ·  ${CATS[q?.cat] || ""}`;
+
+  const w = $("#rvWinner");
+  if(d.roundWinner){
+    const p = d.players[d.roundWinner];
+    w.className = "winnerTag";
+    w.textContent = `🎉 ${p?.name || "Player"} gets the point!`;
+  }else{
+    w.className = "winnerTag none";
+    w.textContent = "⏱️ Nobody answered in time — no point this round";
+  }
+  renderScoreList($("#rvScores"), d, false);
+}
+
+/* ===================================================================
+   15.  SCORE RENDERING
+   =================================================================== */
+function sortedPlayers(d){
+  return Object.entries(d.players || {})
+    .map(([uid, p]) => ({ uid, name: p.name, score: p.score || 0 }))
+    .sort((a, b) => b.score - a.score || String(a.name).localeCompare(String(b.name)));
+}
+
+function renderScoreStrip(el, d){
+  if(!el) return;
+  const arr = sortedPlayers(d);
+  el.innerHTML = arr.map((p, i) => `
+    <div class="chip ${p.uid === S.user.uid ? "me" : ""} ${i === 0 && p.score > 0 ? "leader" : ""}">
+      <span>${esc(p.name)}</span><span class="pts">${p.score}</span>
+    </div>`).join("");
+}
+
+function renderScoreList(el, d, showMedals = true){
+  if(!el) return;
+  const arr = sortedPlayers(d);
+  el.innerHTML = arr.map((p, i) => {
+    const medal = showMedals ? (["🥇","🥈","🥉"][i] || `${i+1}`) : `${i+1}`;
+    return `<div class="sline ${i === 0 && p.score > 0 ? "first" : ""}">
+      <span class="rank ${i === 0 ? "gold" : ""}">${medal}</span>
+      ${avatarHtml(p.uid, p.name, 34)}
+      <span style="font-weight:700">${esc(p.name)}${p.uid === S.user.uid ? ' <span class="muted" style="font-size:11px">(you)</span>' : ""}</span>
+      <span class="sc">${p.score}</span>
+    </div>`;
+  }).join("");
+}
+
+/* ===================================================================
+   16.  FINAL
+   =================================================================== */
+function renderFinal(d){
+  const arr = sortedPlayers(d);
+  const top = arr[0]?.score ?? 0;
+  const winners = arr.filter(p => p.score === top && top > 0);
+
+  if(top === 0){
+    $("#finalName").textContent = "No winner";
+    $("#finalSub").textContent = "Nobody scored — rematch and try again!";
+  }else if(winners.length === 1){
+    $("#finalName").textContent = winners[0].name;
+    $("#finalSub").textContent = `wins SONG BATTLE with ${top} point${top === 1 ? "" : "s"}!`;
+  }else{
+    $("#finalName").textContent = "It's a tie!";
+    $("#finalSub").textContent = `${winners.map(w => w.name).join(" & ")} share the crown with ${top} points`;
+  }
+
+  renderScoreList($("#finalList"), d, true);
+  $("#btnRematch").disabled = false;
+
+  if(!S.statsWritten.has(d.id)){
+    S.statsWritten.add(d.id);
+    burstConfetti();
+  }
+}
+
+function burstConfetti(){
+  const wrap = $("#confetti");
+  const colors = ["#ff2e88","#7b2ff7","#ffd166","#22d3a6","#ffffff","#ff9f1c"];
+  for(let i = 0; i < 70; i++){
+    const c = document.createElement("i");
+    c.className = "conf";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = (2.4 + Math.random() * 1.8) + "s";
+    c.style.animationDelay = (Math.random() * 0.9) + "s";
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    wrap.appendChild(c);
+    setTimeout(() => c.remove(), 5200);
+  }
+}
+
+async function recordStats(d){
+  try{
+    const key = "sb_stat_" + d.id;
+    if(localStorage.getItem(key)) return;
+    const arr = sortedPlayers(d);
+    const me = arr.find(p => p.uid === S.user.uid);
+    if(!me) return;
+    const top = arr[0]?.score ?? 0;
+    const isWin = me.score === top && top > 0;
+    await updateDoc(doc(db, "players", S.user.uid), {
+      matchesPlayed: increment(1),
+      wins: increment(isWin ? 1 : 0),
+      bestScore: increment(me.score)
+    });
+    localStorage.setItem(key, "1");
+    const pSnap = await getDoc(doc(db, "players", S.user.uid));
+    const p = pSnap.data();
+    S.profile = p;
+    $("#homeStats").textContent = `${p.wins || 0} wins · ${p.matchesPlayed || 0} matches`;
+  }catch(e){
+    console.warn("stats", e);
+  }
+}
+
+$("#btnRematch").onclick = async () => {
+  if(!S.matchId) return;
+  $("#btnRematch").disabled = true;
+  try{
+    await runTransaction(db, async (tx) => {
+      const mref = doc(db, "matches", S.matchId);
+      const snap = await tx.get(mref);
+      if(!snap.exists()) throw new Error("Match gone.");
+      const m = snap.data();
+      if(m.status !== "finished") return;
+      if(!m.playerIds.includes(S.user.uid)) throw new Error("You are not in this match.");
+
+      const players = {};
+      for(const uid of m.playerIds) players[uid] = { ...m.players[uid], score: 0 };
+
+      tx.update(mref, {
+        status: "lobby",
+        seed: Math.floor(Math.random() * 2 ** 31),
+        round: 0,
+        answers: {},
+        roundWinner: null,
+        lastWinner: null,
+        revealEndsAt: null,
+        countdownEndsAt: null,
+        finishedAt: null,
+        players
+      });
+    });
+    $("#confetti").innerHTML = "";
+    lastQuestionRound = -1; lastRevealKey = "";
+  }catch(e){
+    toast(e.message || "Could not rematch.", "err");
+    $("#btnRematch").disabled = false;
+  }
+};
+
+$("#btnFinalHome").onclick = async () => {
+  try{ await setDoc(doc(db, "players", S.user.uid), { matchId: null }, { merge: true }); }catch(e){}
+  detachMatch();
+  setScreen("s-home");
+};
+
+/* ===================================================================
+   17.  ROUND CLOCK + AUTOMATIC ADVANCE
+   =================================================================== */
+function updateTimerVisual(d){
+  if(!d.deadline){ return; }
+  const rem = Math.max(0, d.deadline.toMillis() - Date.now());
+  const frac = rem / ROUND_MS;
+  const ring = $("#ringFg");
+  if(ring) ring.setAttribute("stroke-dashoffset", String(276.46 * (1 - frac)));
+  const t = $("#qTime");
+  if(t) t.textContent = Math.max(0, Math.ceil(rem / 1000));
+}
+
+async function tickAdvance(){
+  const d = S.match;
+  if(!d || !S.matchId) return;
+  if(d.status === "lobby" || d.status === "finished") return;
+  if(S.advancing) return;
+
+  const now = Date.now();
+  let due = false;
+  if(d.status === "countdown" && d.countdownEndsAt && now > d.countdownEndsAt.toMillis() + 120) due = true;
+  if(d.status === "question" && d.deadline && now > d.deadline.toMillis() + 400) due = true;
+  if(d.status === "reveal" && d.revealEndsAt && now > d.revealEndsAt.toMillis() + 280) due = true;
+  if(!due) return;
+
+  S.advancing = true;
+  try{
+    await runTransaction(db, async (tx) => {
+      const mref = doc(db, "matches", S.matchId);
+      const snap = await tx.get(mref);
+      if(!snap.exists()) return;
+      const m = snap.data();
+      const t = Date.now();
+
+      if(m.status === "countdown" && m.countdownEndsAt && t > m.countdownEndsAt.toMillis() + 50){
+        tx.update(mref, {
+          status: "question",
+          round: 0,
+          questionStart: Timestamp.fromMillis(t),
+          deadline: Timestamp.fromMillis(t + ROUND_MS),
+          revealEndsAt: null,
+          roundWinner: null,
+          answers: {}
+        });
+        return;
+      }
+
+      if(m.status === "question" && m.deadline && t > m.deadline.toMillis() + 250){
+        tx.update(mref, {
+          status: "reveal",
+          revealEndsAt: Timestamp.fromMillis(t + REVEAL_MS),
+          roundWinner: m.roundWinner || null
+        });
+        return;
+      }
+
+      if(m.status === "reveal" && m.revealEndsAt && t > m.revealEndsAt.toMillis() + 150){
+        if(m.round >= TOTAL_ROUNDS - 1){
+          tx.update(mref, { status: "finished", finishedAt: serverTimestamp() });
+        }else{
+          tx.update(mref, {
+            status: "question",
+            round: m.round + 1,
+            questionStart: Timestamp.fromMillis(t),
+            deadline: Timestamp.fromMillis(t + ROUND_MS),
+            revealEndsAt: null,
+            roundWinner: null
+          });
+        }
+      }
+    });
+  }catch(e){
+    /* another client won the race, or transient network error — ignore */
+  }finally{
+    S.advancing = false;
+  }
+}
+
+function loop(){
+  const d = S.match;
+  if(!d) return;
+
+  if(d.status === "countdown" && d.countdownEndsAt){
+    const rem = d.countdownEndsAt.toMillis() - Date.now();
+    const n = Math.max(1, Math.min(3, Math.ceil(rem / 1000)));
+    const el = $("#countNum");
+    if(el && el.textContent !== String(n)){
+      el.textContent = String(n);
+      el.classList.remove("pop");
+      void el.offsetWidth;
+      el.classList.add("pop");
+    }
+    const bar = $("#countBar");
+    if(bar) bar.style.width = Math.max(0, Math.min(100, (rem / COUNTDOWN_MS) * 100)) + "%";
+  }
+
+  if(d.status === "question") updateTimerVisual(d);
+
+  if(d.status === "reveal" && d.revealEndsAt){
+    const rem = Math.max(0, d.revealEndsAt.toMillis() - Date.now());
+    const el = $("#rvNext");
+    if(el) el.textContent = `Next in ${Math.ceil(rem / 1000)}`;
+  }
+
+  tickAdvance();
+}
+setInterval(loop, 120);
+
+/* ===================================================================
+   18.  PROFILE + HISTORY
+   =================================================================== */
+async function renderProfile(){
+  if(!S.user) return;
+  const p = S.profile || {};
+  $("#profName").textContent = S.name;
+  $("#profAvatar").textContent = initials(S.name);
+  $("#profAvatar").style.background = avColor(S.user.uid);
+  $("#profMatches").textContent = p.matchesPlayed || 0;
+  $("#profWins").textContent = p.wins || 0;
+  $("#profSince").textContent = p.createdAt?.toDate
+    ? "Playing since " + p.createdAt.toDate().toLocaleDateString(undefined, { month:"short", year:"numeric" })
+    : "Bollywood song detective";
+
+  $("#historyList").innerHTML = "";
+  $("#historyEmpty").classList.add("hidden");
+  try{
+    const q = query(collection(db, "matches"), where("playerIds", "array-contains", S.user.uid));
+    const snaps = await getDocs(q);
+    const rows = snaps.docs
+      .map(d => ({ id:d.id, ...d.data() }))
+      .filter(m => m.status === "finished")
+      .sort((a, b) => (b.finishedAt?.toMillis?.() || 0) - (a.finishedAt?.toMillis?.() || 0))
+      .slice(0, 8);
+
+    if(!rows.length){ $("#historyEmpty").classList.remove("hidden"); return; }
+
+    $("#historyList").innerHTML = rows.map(m => {
+      const arr = sortedPlayers(m);
+      const myScore = arr.find(x => x.uid === S.user.uid)?.score ?? 0;
+      const top = arr[0]?.score ?? 0;
+      const won = myScore === top && top > 0;
+      const when = m.finishedAt?.toDate ? m.finishedAt.toDate().toLocaleDateString() : "";
+      const names = arr.map(x => x.name).join(", ");
+      return `<div class="sline">
+        <span class="rank ${won ? "gold" : ""}">${won ? "🏆" : "•"}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:14px">${won ? "Victory" : "Played"} · ${myScore} pt${myScore === 1 ? "" : "s"}</div>
+          <div class="tiny" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(names)}</div>
+        </div>
+        <span class="tiny">${esc(when)}</span>
+      </div>`;
+    }).join("");
+  }catch(e){
+    console.warn("history", e);
+    $("#historyEmpty").classList.remove("hidden");
+    $("#historyEmpty").textContent = "Could not load history (check Firestore read rules).";
+  }
+}
+
+/* ===================================================================
+   19.  NAVIGATION
+   =================================================================== */
+function goHome(){
+  if(S.matchId && S.match && S.match.status !== "finished"){
+    renderMatch();
+    return;
+  }
+  detachMatch();
+  setScreen("s-home");
+}
+
+$$("[data-go]").forEach(el => {
+  el.onclick = () => {
+    const target = el.dataset.go;
+    if(target === "home") return goHome();
+    if(target === "players"){ renderPlayers(); setScreen("s-players"); }
+    if(target === "invites"){ renderInvites(); setScreen("s-invites"); }
+    if(target === "profile"){ renderProfile(); setScreen("s-profile"); }
+  };
+});
+
+$("#navPlayers").onclick = () => { renderPlayers(); setScreen("s-players"); };
+$("#navInvites").onclick = () => { renderInvites(); setScreen("s-invites"); };
+$("#navProfile").onclick = () => { renderProfile(); setScreen("s-profile"); };
+$("#refreshPlayers").onclick = () => { renderPlayers(); toast("Player list refreshed"); };
+
+$("#btnMatch").onclick = async () => {
+  if(S.matchId && S.match){
+    if(S.match.status === "lobby" || S.match.status === "countdown" || S.match.status === "question" || S.match.status === "reveal"){
+      renderMatch();
+      return;
+    }
+  }
+  const btn = $("#btnMatch");
+  btn.disabled = true;
+  try{
+    await ensureLobby();
+  }catch(e){
+    toast("Could not create a match. Check Firestore write rules.", "err");
+  }finally{
+    btn.disabled = false;
+  }
+};
+
+$("#btnResume").onclick = () => {
+  if(S.matchId) renderMatch();
+  else $("#resumeBanner").classList.add("hidden");
+};
+
+$("#btnHow").onclick = () => {
+  alert(
+    "HOW TO PLAY — SONG BATTLE\n\n" +
+    "1. Tap MATCH, then invite 1–4 friends with 'Ask to Play'.\n" +
+    "2. Once at least 2 players are in the lobby, the host starts the match.\n" +
+    "3. After a 3–2–1 countdown, 10 questions follow.\n" +
+    "4. Each question shows a short opening line and 5 song titles.\n" +
+    "5. You have 10 seconds. The FIRST correct answer wins the round (+1 point).\n" +
+    "6. Wrong answers score nothing, and you cannot change your answer.\n" +
+    "7. If nobody is correct in 10 seconds, no point is awarded.\n" +
+    "8. Highest score after 10 rounds wins SONG BATTLE.\n\n" +
+    "Leave the app and come back — your match and score are preserved in the cloud."
+  );
+};
+
+/* Resume banner visibility */
+setInterval(() => {
+  if(!S.user || !S.matchId) { $("#resumeBanner")?.classList.add("hidden"); return; }
+  const st = S.match?.status;
+  const show = st && st !== "finished" && currentScreen === "s-home";
+  $("#resumeBanner")?.classList.toggle("hidden", !show);
+  if(show && S.match){
+    const n = S.match.playerIds?.length || 0;
+    $("#resumeSub").textContent = `${n} player${n === 1 ? "" : "s"} · ${S.match.status}`;
+  }
+}, 1200);
+
+/* ===================================================================
+   20.  PAGE VISIBILITY / CLEANUP
+   =================================================================== */
+document.addEventListener("visibilitychange", () => {
+  if(!document.hidden && S.matchId) tickAdvance();
+});
+
+window.addEventListener("pagehide", () => {
+  try{
+    if(S.user) rset(rref(rtdb, "status/" + S.user.uid), { name:S.name, online:false, ts:rts() });
+  }catch(e){}
+});
+
+/* If auth takes too long, show the login screen anyway as a fallback */
+setTimeout(() => {
+  if(!currentScreen || currentScreen === ""){
+    setScreen("s-auth");
+  }
+}, 2500);
+</script>
+</body>
+</html>
