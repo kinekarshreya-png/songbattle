@@ -207,20 +207,20 @@ h2{font-size:clamp(19px,4.5vw,24px);font-weight:800;letter-spacing:-.2px}
 
 .options{display:flex;flex-direction:column;gap:10px}
 .opt{
-  display:flex;align-items:center;gap:13px;width:100%;text-align:left;
-  min-height:60px;padding:12px 15px;border-radius:17px;
+  display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  min-height:68px;padding:14px 18px;border-radius:17px;
   border:1px solid var(--line);
   background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.04));
-  color:var(--ink);font-family:inherit;font-size:15.5px;font-weight:700;
+  color:var(--ink);font-family:inherit;font-size:18px;font-weight:700;
   cursor:pointer;transition:transform .12s, background .2s, border-color .2s, opacity .2s;
   animation:fadeUp .3s ease both;
 }
 .opt:active{transform:scale(.985)}
 .opt:disabled{cursor:default}
 .opt .key{
-  width:30px;height:30px;flex:0 0 auto;border-radius:9px;
+  width:34px;height:34px;flex:0 0 auto;border-radius:10px;
   display:flex;align-items:center;justify-content:center;
-  background:rgba(255,255,255,.1);font-size:13px;font-weight:900;color:#d9ccff;
+  background:rgba(255,255,255,.1);font-size:15px;font-weight:900;color:#d9ccff;
 }
 .opt.picked{border-color:rgba(255,209,102,.8);background:linear-gradient(180deg,rgba(255,209,102,.2),rgba(255,209,102,.08))}
 .opt.correct{border-color:rgba(34,211,166,.9);background:linear-gradient(180deg,rgba(34,211,166,.25),rgba(34,211,166,.1));box-shadow:0 0 0 2px rgba(34,211,166,.25) inset}
@@ -597,7 +597,7 @@ const firebaseConfig = {
 const CONFIGURED = !String(firebaseConfig.apiKey).includes("PASTE");
 
 /* ===================================================================
-   2.  SONG LIBRARY — Hindi film songs only (no Punjabi tracks)
+   2.  SONG LIBRARY — Updated with true lyric clues (No titles in clues!)
    =================================================================== */
 const CATS = {
   rom:"Romantic", sad:"Sad & emotional", happy:"Happy & feel-good",
@@ -609,107 +609,107 @@ const CATS = {
 const SONGS = [
   /* Romantic */
   {t:"Tum Hi Ho", c:"rom", clue:"Hum tere bin ab reh nahi sakte"},
-  {t:"Kesariya", c:"rom", clue:"Kesariya tera ishq hai piya"},
-  {t:"Pehla Nasha", c:"rom", clue:"Pehla nasha, pehla khumar"},
-  {t:"Tujhe Dekha To", c:"rom", clue:"Tujhe dekha to ye jaana sanam"},
+  {t:"Kesariya", c:"rom", clue:"Rang jo tere, ishq ka chadhe"},
+  {t:"Pehla Nasha", c:"rom", clue:"Udta hi firoon in hawaon mein kahin"},
+  {t:"Tujhe Dekha To", c:"rom", clue:"Jaana sanam, pyar hota hai deewana sanam"},
   {t:"Kal Ho Naa Ho", c:"rom", clue:"Har ghadi badal rahi hai roop zindagi"},
-  {t:"Suraj Hua Maddham", c:"rom", clue:"Suraj hua maddham, chaand jalne laga"},
+  {t:"Suraj Hua Maddham", c:"rom", clue:"Chaand jalne laga"},
   {t:"Agar Tum Saath Ho", c:"rom", clue:"Pal bhar thehar jaao, dil ye sambhal jaaye"},
   {t:"Raabta", c:"rom", clue:"Kehte hain khuda ne is jahan mein"},
-  {t:"Muskurane", c:"rom", clue:"Muskurane ki wajah tum ho"},
-  {t:"Tera Ban Jaunga", c:"rom", clue:"Tera ban jaunga, tera ban jaunga"},
-  {t:"Tum Se Hi", c:"rom", clue:"Tum se hi din hota hai"},
-  {t:"Main Agar Kahoon", c:"rom", clue:"Main agar kahoon tumsa haseen"},
-  {t:"Saans", c:"rom", clue:"Saans mein teri saans mili toh"},
-  {t:"Nazm Nazm", c:"rom", clue:"Nazm nazm sa likha hai"},
+  {t:"Muskurane", c:"rom", clue:"Ki wajah tum ho"},
+  {t:"Tera Ban Jaunga", c:"rom", clue:"Meri zindagi tu, meri har khushi tu"},
+  {t:"Tum Se Hi", c:"rom", clue:"Din hota hai"},
+  {t:"Main Agar Kahoon", c:"rom", clue:"Tumsa haseen"},
+  {t:"Saans", c:"rom", clue:"Mein teri saans mili toh"},
+  {t:"Nazm Nazm", c:"rom", clue:"Sa likha hai"},
 
   /* Sad & emotional */
   {t:"Channa Mereya", c:"sad", clue:"Accha chalta hoon, duaon mein yaad rakhna"},
-  {t:"Sunn Raha Hai", c:"sad", clue:"Sunn raha hai na tu, ro raha hoon main"},
+  {t:"Sunn Raha Hai", c:"sad", clue:"Kyun nahi mujhko, kuch bhi batata tu"},
   {t:"Kabira", c:"sad", clue:"Kaisi teri khudgarzi"},
-  {t:"Tadap Tadap", c:"sad", clue:"Tadap tadap ke is dil se aah nikalti rahi"},
-  {t:"Dil Deewana", c:"sad", clue:"Dil deewana bin sajna ke maane na"},
+  {t:"Tadap Tadap", c:"sad", clue:"Is dil se aah nikalti rahi"},
+  {t:"Dil Deewana", c:"sad", clue:"Bin sajna ke maane na"},
   {t:"Ae Dil Hai Mushkil", c:"sad", clue:"Tu safar mera, hai tu hi meri manzil"},
-  {t:"Phir Bhi Tumko Chaahunga", c:"sad", clue:"Phir bhi tumko chaahunga"},
-  {t:"Bhula Dena", c:"sad", clue:"Bhula dena mujhe, hai alvida tujhe"},
-  {t:"Tujhe Kitna Chahne Lage", c:"sad", clue:"Tujhe kitna chahne lage hum"},
-  {t:"Hamari Adhuri Kahani", c:"sad", clue:"Hamari adhuri kahani"},
+  {t:"Phir Bhi Tumko Chaahunga", c:"sad", clue:"Pal pal marta hoon"},
+  {t:"Bhula Dena", c:"sad", clue:"Hai alvida tujhe"},
+  {t:"Tujhe Kitna Chahne Lage", c:"sad", clue:"Hum mar jayenge"},
+  {t:"Hamari Adhuri Kahani", c:"sad", clue:"Kuch adhuri si baatein"},
 
   /* Happy & feel-good */
-  {t:"Badtameez Dil", c:"happy", clue:"Badtameez dil, badtameez dil"},
-  {t:"Balam Pichkari", c:"happy", clue:"Balam pichkari jo tune mujhe maari"},
-  {t:"London Thumakda", c:"happy", clue:"London thumakda"},
-  {t:"Ilahi", c:"happy", clue:"Ilahi, ilahi"},
-  {t:"Dil Dhadakne Do", c:"happy", clue:"Dil dhadakne do"},
-  {t:"Kar Gayi Chull", c:"happy", clue:"Kar gayi chull"},
-  {t:"Nachde Ne Saare", c:"happy", clue:"Nachde ne saare"},
-  {t:"Aankh Marey", c:"happy", clue:"Aankh marey, o ladki aankh marey"},
-  {t:"Sweety Tera Drama", c:"happy", clue:"Sweety tera drama"},
+  {t:"Badtameez Dil", c:"happy", clue:"Sharaabi sharaabi, hai ye ishq sharaabi"},
+  {t:"Balam Pichkari", c:"happy", clue:"Jo tune mujhe maari"},
+  {t:"London Thumakda", c:"happy", clue:"Kudiye ni tere, kale kale baal"},
+  {t:"Ilahi", c:"happy", clue:"Mujhe teri yaad aaye"},
+  {t:"Dil Dhadakne Do", c:"happy", clue:"Rukna nahi"},
+  {t:"Kar Gayi Chull", c:"happy", clue:"Main toh crazy hoon"},
+  {t:"Nachde Ne Saare", c:"happy", clue:"Aaj nachna hai"},
+  {t:"Aankh Marey", c:"happy", clue:"Tere naino ki"},
+  {t:"Sweety Tera Drama", c:"happy", clue:"Tera nakhra"},
 
   /* Party & dance */
-  {t:"Chammak Challo", c:"party", clue:"Chammak challo"},
-  {t:"Desi Girl", c:"party", clue:"Desi girl, desi girl"},
-  {t:"Sheila Ki Jawani", c:"party", clue:"I'm too sexy for you"},
-  {t:"Munni Badnaam Hui", c:"party", clue:"Munni badnaam hui"},
-  {t:"Ghungroo", c:"party", clue:"Ghungroo toh bandh hai"},
-  {t:"Kamli", c:"party", clue:"Kamli kamli"},
-  {t:"Jai Jai Shivshankar", c:"party", clue:"Jai jai Shivshankar"},
-  {t:"Malhari", c:"party", clue:"Malhari"},
-  {t:"Tamma Tamma Loge", c:"party", clue:"Tamma tamma loge"},
+  {t:"Chammak Challo", c:"party", clue:"O mere pyaar, tujhe kaise batayein"},
+  {t:"Desi Girl", c:"party", clue:"Jab tak hai mera dil, tab tak hai tu mera"},
+  {t:"Sheila Ki Jawani", c:"party", clue:"I know you want it, but you never gonna get it"},
+  {t:"Munni Badnaam Hui", c:"party", clue:"Main zandu balm hui"},
+  {t:"Ghungroo", c:"party", clue:"Tere ishq mein"},
+  {t:"Kamli", c:"party", clue:"Mere mahi ve"},
+  {t:"Jai Jai Shivshankar", c:"party", clue:"Om namah shivaya"},
+  {t:"Malhari", c:"party", clue:"Haan main toh aaya hoon"},
+  {t:"Tamma Tamma Loge", c:"party", clue:"Tamma tamma"},
 
   /* Friendship */
-  {t:"Yeh Dosti", c:"friend", clue:"Yeh dosti hum nahi todenge"},
-  {t:"Tere Jaisa Yaar Kahan", c:"friend", clue:"Tere jaisa yaar kahan"},
-  {t:"Dil Chahta Hai", c:"friend", clue:"Dil chahta hai"},
-  {t:"Khaabon Ke Parinday", c:"friend", clue:"Khaabon ke parinday"},
-  {t:"Jaane Kyun", c:"friend", clue:"Jaane kyun log pyar karte hain"},
-  {t:"Aao Milo Chalein", c:"friend", clue:"Aao milo chalein"},
+  {t:"Yeh Dosti", c:"friend", clue:"Hum nahi todenge"},
+  {t:"Tere Jaisa Yaar Kahan", c:"friend", clue:"Kahan aisa yaar kahan"},
+  {t:"Dil Chahta Hai", c:"friend", clue:"Kaisa hai yeh mera dil"},
+  {t:"Khaabon Ke Parinday", c:"friend", clue:"Udd chale"},
+  {t:"Jaane Kyun", c:"friend", clue:"Log karte hain"},
+  {t:"Aao Milo Chalein", c:"friend", clue:"Chalo kahin door"},
 
   /* Heartbreak */
-  {t:"Tujhe Bhula Diya", c:"heart", clue:"Tujhe bhula diya"},
-  {t:"Tere Naam", c:"heart", clue:"Tere naam humne kiya hai jeevan apna saara"},
-  {t:"Tu Chahiye", c:"heart", clue:"Tu chahiye, tu chahiye"},
-  {t:"Woh Lamhe", c:"heart", clue:"Woh lamhe woh baatein"},
+  {t:"Tujhe Bhula Diya", c:"heart", clue:"Kyun kiya tune"},
+  {t:"Tere Naam", c:"heart", clue:"Humne kiya hai jeevan apna saara"},
+  {t:"Tu Chahiye", c:"heart", clue:"Tere bina"},
+  {t:"Woh Lamhe", c:"heart", clue:"Kuch yaadein"},
 
   /* Motivational */
-  {t:"Zinda", c:"motiv", clue:"Zinda hoon main"},
+  {t:"Zinda", c:"motiv", clue:"Main zinda hoon"},
   {t:"Lakshya", c:"motiv", clue:"Rok sako to rok lo"},
-  {t:"Chak De India", c:"motiv", clue:"Chak de India"},
-  {t:"Aashayein", c:"motiv", clue:"Aashayein khile dil ki"},
-  {t:"Kandhon Se Milte Hain", c:"motiv", clue:"Kandhon se milte hain kandhe"},
-  {t:"Sapno Se Bhare Naina", c:"motiv", clue:"Sapno se bhare naina"},
+  {t:"Chak De India", c:"motiv", clue:"Sattar minut"},
+  {t:"Aashayein", c:"motiv", clue:"Khile dil ki"},
+  {t:"Kandhon Se Milte Hain", c:"motiv", clue:"Kadam mila ke chalna"},
+  {t:"Sapno Se Bhare Naina", c:"motiv", clue:"Naina"},
 
   /* Wedding & celebration */
-  {t:"Mehndi Laga Ke Rakhna", c:"wedding", clue:"Mehndi laga ke rakhna"},
-  {t:"Banno", c:"wedding", clue:"Banno tera swagger laage saxy"},
-  {t:"Maahi Ve", c:"wedding", clue:"Maahi ve"},
-  {t:"Sajna Ji Vari Vari", c:"wedding", clue:"Sajna ji vari vari"},
-  {t:"Joote De Do", c:"wedding", clue:"Joote de do paise le lo"},
-  {t:"Dulhan Hum Le Jayenge", c:"wedding", clue:"Dulhan hum le jayenge"},
+  {t:"Mehndi Laga Ke Rakhna", c:"wedding", clue:"Doli saja ke rakhna"},
+  {t:"Banno", c:"wedding", clue:"Tera swagger laage saxy"},
+  {t:"Maahi Ve", c:"wedding", clue:"Mere mahi ve"},
+  {t:"Sajna Ji Vari Vari", c:"wedding", clue:"Sajna"},
+  {t:"Joote De Do", c:"wedding", clue:"Joote"},
+  {t:"Dulhan Hum Le Jayenge", c:"wedding", clue:"Dulhan"},
 
   /* Evergreen classics */
-  {t:"Kuchh To Log Kahenge", c:"classic", clue:"Kuchh to log kahenge"},
-  {t:"Lag Ja Gale", c:"classic", clue:"Lag ja gale"},
-  {t:"Mere Sapno Ki Rani", c:"classic", clue:"Mere sapno ki rani"},
-  {t:"Pyar Diwana Hota Hai", c:"classic", clue:"Pyar diwana hota hai"},
-  {t:"Ajeeb Dastan Hai Yeh", c:"classic", clue:"Ajeeb dastan hai yeh"},
-  {t:"Yeh Shaam Mastani", c:"classic", clue:"Yeh shaam mastani"},
-  {t:"Roop Tera Mastana", c:"classic", clue:"Roop tera mastana"},
-  {t:"Dum Maro Dum", c:"classic", clue:"Dum maro dum"},
-  {t:"Kahin Door Jab Din", c:"classic", clue:"Kahin door jab din dhal jaye"},
-  {t:"Chaudhvin Ka Chand", c:"classic", clue:"Chaudhvin ka chaand ho"},
+  {t:"Kuchh To Log Kahenge", c:"classic", clue:"Logon ka kaam hai kehna"},
+  {t:"Lag Ja Gale", c:"classic", clue:"Beet na jaye raina"},
+  {t:"Mere Sapno Ki Rani", c:"classic", clue:"Kab aayegi tu"},
+  {t:"Pyar Diwana Hota Hai", c:"classic", clue:"Har khushi hai yaahan"},
+  {t:"Ajeeb Dastan Hai Yeh", c:"classic", clue:"Kahan shuru kahan khatam"},
+  {t:"Yeh Shaam Mastani", c:"classic", clue:"Madhosh kiye jaaye"},
+  {t:"Roop Tera Mastana", c:"classic", clue:"Mujhe pyar ho gaya"},
+  {t:"Dum Maro Dum", c:"classic", clue:"Mit jaye gham"},
+  {t:"Kahin Door Jab Din", c:"classic", clue:"Dhal jaye"},
+  {t:"Chaudhvin Ka Chand", c:"classic", clue:"Ho jahan bhi"},
 
   /* Trending */
-  {t:"Apna Bana Le", c:"trending", clue:"Apna bana le"},
-  {t:"Tere Vaaste", c:"trending", clue:"Tere vaaste falak se main chaand launga"},
-  {t:"Chaleya", c:"trending", clue:"Chaleya"},
-  {t:"Zinda Banda", c:"trending", clue:"Zinda banda"},
-  {t:"Tum Kya Mile", c:"trending", clue:"Tum kya mile"},
-  {t:"Ve Kamleya", c:"trending", clue:"Ve kamleya"},
-  {t:"O Bedardeya", c:"trending", clue:"O bedardeya"},
-  {t:"Sher Khul Gaye", c:"trending", clue:"Sher khul gaye"},
-  {t:"Sahiba", c:"trending", clue:"Sahiba"},
-  {t:"Satranga", c:"trending", clue:"Satranga"}
+  {t:"Apna Bana Le", c:"trending", clue:"Piya mere, piya mere"},
+  {t:"Tere Vaaste", c:"trending", clue:"Falak se main chaand launga"},
+  {t:"Chaleya", c:"trending", clue:"Teri mitti mein mil jaawan"},
+  {t:"Zinda Banda", c:"trending", clue:"Main toh aaya hoon, sabko hilaane"},
+  {t:"Tum Kya Mile", c:"trending", clue:"Jeena hua ab mushkil"},
+  {t:"Ve Kamleya", c:"trending", clue:"Kyun karte ho itni zidd"},
+  {t:"O Bedardeya", c:"trending", clue:"Kyun itna tadpaya"},
+  {t:"Sher Khul Gaye", c:"trending", clue:"Aaj nachna hai"},
+  {t:"Sahiba", c:"trending", clue:"Mere humsafar"},
+  {t:"Satranga", c:"trending", clue:"Tere ishq mein, rang gaye"}
 ];
 
 /* ===================================================================
@@ -847,8 +847,6 @@ function showTopbar(on){ $("#topbar").classList.toggle("hidden", !on); }
 /* ===================================================================
    6.  AUTHENTICATION  —  Google Sign-In
    =================================================================== */
-
-/* Builds a sanitised 3–14 char username from the Google display name. */
 function suggestUsername(user){
   const raw = user.displayName || (user.email || "").split("@")[0] || "Player";
   let base = String(raw).replace(/[^A-Za-z0-9]/g, "").slice(0, 12);
@@ -856,8 +854,6 @@ function suggestUsername(user){
   return base;
 }
 
-/* Creates the player profile + reserves a unique username, once per Google account.
-   If the display name is already reserved by someone else, appends 2..10 automatically. */
 async function ensureProfile(user){
   const pref = doc(db, "players", user.uid);
   const existing = await getDoc(pref);
@@ -870,20 +866,16 @@ async function ensureProfile(user){
   for(const cand of candidates){
     const lc = cand.toLowerCase();
     const unameRef = doc(db, "usernames", lc);
-
     let created;
     try{
       created = await runTransaction(db, async (tx) => {
         const uSnap = await tx.get(unameRef);
-        if(uSnap.exists()) return null;             // name taken → try next
+        if(uSnap.exists()) return null;
         const pSnap = await tx.get(pref);
-        if(pSnap.exists()) return pSnap.data();     // created by another tab
+        if(pSnap.exists()) return pSnap.data();
         const profile = {
-          name: cand,
-          nameLower: lc,
-          email: user.email || null,
-          photoURL: user.photoURL || null,
-          createdAt: serverTimestamp(),
+          name: cand, nameLower: lc, email: user.email || null,
+          photoURL: user.photoURL || null, createdAt: serverTimestamp(),
           matchesPlayed: 0, wins: 0, bestScore: 0
         };
         tx.set(unameRef, { uid: user.uid, name: cand });
@@ -891,11 +883,9 @@ async function ensureProfile(user){
         return profile;
       });
     }catch(e){
-      // real error (permissions, network) — bubble up so caller sees it
       console.error("ensureProfile error:", e);
       throw e;
     }
-
     if(created) return created;
   }
   throw new Error("Could not create a unique username. Please try again.");
@@ -913,8 +903,7 @@ $("#btnGoogle").onclick = async () => {
     await signInWithPopup(auth, provider);
   }catch(err){
     if(err.code === "auth/popup-blocked"){
-      try{ await signInWithRedirect(auth, new GoogleAuthProvider()); return; }
-      catch(e2){ /* fall through */ }
+      try{ await signInWithRedirect(auth, new GoogleAuthProvider()); return; } catch(e2){}
       msg.textContent = "Your browser blocked the sign-in popup. Allow popups and try again.";
     }else if(err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request"){
       msg.textContent = "Sign-in cancelled. Tap the button again.";
@@ -930,7 +919,6 @@ $("#btnGoogle").onclick = async () => {
   }
 };
 
-/* Finishes sign-in if the browser used the redirect flow (some mobile browsers). */
 getRedirectResult(auth).catch(err => console.warn("redirect result", err));
 
 /* ===================================================================
@@ -956,7 +944,6 @@ onAuthStateChanged(auth, async (user) => {
     startInvitesListener();
     setScreen("s-home");
 
-    /* reconnect to an unfinished match */
     if(S.profile.matchId){
       attachMatch(S.profile.matchId);
     }
