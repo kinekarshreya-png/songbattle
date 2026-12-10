@@ -53,7 +53,6 @@ body::after{
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,46,136,.45)}50%{box-shadow:0 0 0 18px rgba(255,46,136,0)}}
 @keyframes spinIn{from{transform:scale(.4) rotate(-25deg);opacity:0}to{transform:scale(1) rotate(0)}}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
-@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
 
 /* ============================== LAYOUT ============================== */
 .hidden{display:none !important}
@@ -211,7 +210,7 @@ h2{font-size:clamp(19px,4.5vw,24px);font-weight:800;letter-spacing:-.2px}
   min-height:68px;padding:14px 18px;border-radius:17px;
   border:1px solid var(--line);
   background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.04));
-  color:var(--ink);font-family:inherit;font-size:18px;font-weight:700;
+  color:var(--ink);font-family:inherit;font-size:19px;font-weight:700;
   cursor:pointer;transition:transform .12s, background .2s, border-color .2s, opacity .2s;
   animation:fadeUp .3s ease both;
 }
@@ -431,7 +430,7 @@ service cloud.firestore {
     <button class="tile" id="btnHow">❓<b>How to play</b><span>Rules &amp; scoring</span></button>
   </div>
   <div class="card" style="margin-top:6px">
-    <div class="tiny"><b style="color:var(--ink)">Song bank:</b> evergreen classics from <i>Kuchh To Log Kahenge</i> to modern hits like <i>Kesariya</i> — romantic, sad, party, friendship, heartbreak, motivational, wedding and more. Hindi film songs only.</div>
+    <div class="tiny"><b style="color:var(--ink)">Song bank:</b> Evergreen classics to modern hits — Romantic, Sad, Party, Friendship, Heartbreak, Motivational, Wedding and more. <b>Play with AI bots if your friends are offline!</b></div>
   </div>
 </section>
 
@@ -470,10 +469,11 @@ service cloud.firestore {
     <h2>Players</h2>
     <div id="lobbyPlayers" class="playerList"></div>
   </div>
-  <p id="lobbyHint" class="muted center" style="font-size:13px">Invite at least one friend to start.</p>
+  <p id="lobbyHint" class="muted center" style="font-size:13px">Invite friends or add bots to start.</p>
   <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
     <button id="btnStart" class="btn">Start match</button>
-    <button id="btnInviteMore" class="btn ghost">➕ Invite more players</button>
+    <button id="btnAddBot" class="btn ghost" style="border-color:var(--violet);color:#e0ccff">➕ Add AI Bot (Practice)</button>
+    <button id="btnInviteMore" class="btn ghost">👥 Invite real players</button>
     <button id="btnLeave" class="btn ghost" style="color:#ff9fb2">Leave lobby</button>
   </div>
 </section>
@@ -597,7 +597,7 @@ const firebaseConfig = {
 const CONFIGURED = !String(firebaseConfig.apiKey).includes("PASTE");
 
 /* ===================================================================
-   2.  SONG LIBRARY — Updated with true lyric clues (No titles in clues!)
+   2.  SONG LIBRARY — Expanded, no titles in clues, iconic lines
    =================================================================== */
 const CATS = {
   rom:"Romantic", sad:"Sad & emotional", happy:"Happy & feel-good",
@@ -622,6 +622,16 @@ const SONGS = [
   {t:"Main Agar Kahoon", c:"rom", clue:"Tumsa haseen"},
   {t:"Saans", c:"rom", clue:"Mein teri saans mili toh"},
   {t:"Nazm Nazm", c:"rom", clue:"Sa likha hai"},
+  {t:"Tera Hone Laga Hoon", c:"rom", clue:"Tere liye hi jiya main"},
+  {t:"Ajab Si", c:"rom", clue:"Aankhon mein teri, ajab si adaayein hain"},
+  {t:"Pee Loon", c:"rom", clue:"Tere bin jeena kya, tere bin marna kya"},
+  {t:"Sanam Re", c:"rom", clue:"Meri baahon mein, aake mujhe chupa le"},
+  {t:"Gerua", c:"rom", clue:"Rang de tu mohe gerua"},
+  {t:"Janam Janam", c:"rom", clue:"Meri kismat mein, tu likha hai"},
+  {t:"Tum Hi Aana", c:"rom", clue:"Kaash aisa ho, ki tu laut ke aaye"},
+  {t:"Mere Rashke Qamar", c:"rom", clue:"Ae mere humnasheen, mere paas aao"},
+  {t:"Dil Diyan Gallan", c:"rom", clue:"Tere naal ishq hai, mainu hor ki dasna"},
+  {t:"Humma Humma", c:"rom", clue:"Ek ho gaye hum aur tum"},
 
   /* Sad & emotional */
   {t:"Channa Mereya", c:"sad", clue:"Accha chalta hoon, duaon mein yaad rakhna"},
@@ -634,6 +644,12 @@ const SONGS = [
   {t:"Bhula Dena", c:"sad", clue:"Hai alvida tujhe"},
   {t:"Tujhe Kitna Chahne Lage", c:"sad", clue:"Hum mar jayenge"},
   {t:"Hamari Adhuri Kahani", c:"sad", clue:"Kuch adhuri si baatein"},
+  {t:"Bekhayali", c:"sad", clue:"Main jhooth bolta nahi, tere saamne"},
+  {t:"Tujhe Bhula Diya", c:"sad", clue:"Kyun kiya tune, mere saath aisa"},
+  {t:"Woh Lamhe", c:"sad", clue:"Kuch yaadein, kuch baatein"},
+  {t:"Tere Naam", c:"sad", clue:"Humne kiya hai jeevan apna saara"},
+  {t:"Tu Chahiye", c:"sad", clue:"Tere bina, jeena nahi"},
+  {t:"Agar Tum Saath Ho", c:"sad", clue:"Pal bhar thehar jaao"},
 
   /* Happy & feel-good */
   {t:"Badtameez Dil", c:"happy", clue:"Sharaabi sharaabi, hai ye ishq sharaabi"},
@@ -645,6 +661,7 @@ const SONGS = [
   {t:"Nachde Ne Saare", c:"happy", clue:"Aaj nachna hai"},
   {t:"Aankh Marey", c:"happy", clue:"Tere naino ki"},
   {t:"Sweety Tera Drama", c:"happy", clue:"Tera nakhra"},
+  {t:"Galliyan", c:"happy", clue:"Tere naam se shuru, tere naam pe khatam"},
 
   /* Party & dance */
   {t:"Chammak Challo", c:"party", clue:"O mere pyaar, tujhe kaise batayein"},
@@ -656,6 +673,7 @@ const SONGS = [
   {t:"Jai Jai Shivshankar", c:"party", clue:"Om namah shivaya"},
   {t:"Malhari", c:"party", clue:"Haan main toh aaya hoon"},
   {t:"Tamma Tamma Loge", c:"party", clue:"Tamma tamma"},
+  {t:"Kala Chashma", c:"party", clue:"Tere naino ki"},
 
   /* Friendship */
   {t:"Yeh Dosti", c:"friend", clue:"Hum nahi todenge"},
@@ -665,12 +683,6 @@ const SONGS = [
   {t:"Jaane Kyun", c:"friend", clue:"Log karte hain"},
   {t:"Aao Milo Chalein", c:"friend", clue:"Chalo kahin door"},
 
-  /* Heartbreak */
-  {t:"Tujhe Bhula Diya", c:"heart", clue:"Kyun kiya tune"},
-  {t:"Tere Naam", c:"heart", clue:"Humne kiya hai jeevan apna saara"},
-  {t:"Tu Chahiye", c:"heart", clue:"Tere bina"},
-  {t:"Woh Lamhe", c:"heart", clue:"Kuch yaadein"},
-
   /* Motivational */
   {t:"Zinda", c:"motiv", clue:"Main zinda hoon"},
   {t:"Lakshya", c:"motiv", clue:"Rok sako to rok lo"},
@@ -678,6 +690,10 @@ const SONGS = [
   {t:"Aashayein", c:"motiv", clue:"Khile dil ki"},
   {t:"Kandhon Se Milte Hain", c:"motiv", clue:"Kadam mila ke chalna"},
   {t:"Sapno Se Bhare Naina", c:"motiv", clue:"Naina"},
+  {t:"Apna Bana Le", c:"motiv", clue:"Piya mere, piya mere"},
+  {t:"Tere Vaaste", c:"motiv", clue:"Falak se main chaand launga"},
+  {t:"Chaleya", c:"motiv", clue:"Teri mitti mein mil jaawan"},
+  {t:"Zinda Banda", c:"motiv", clue:"Main toh aaya hoon, sabko hilaane"},
 
   /* Wedding & celebration */
   {t:"Mehndi Laga Ke Rakhna", c:"wedding", clue:"Doli saja ke rakhna"},
@@ -686,6 +702,12 @@ const SONGS = [
   {t:"Sajna Ji Vari Vari", c:"wedding", clue:"Sajna"},
   {t:"Joote De Do", c:"wedding", clue:"Joote"},
   {t:"Dulhan Hum Le Jayenge", c:"wedding", clue:"Dulhan"},
+  {t:"Tum Kya Mile", c:"wedding", clue:"Jeena hua ab mushkil"},
+  {t:"Ve Kamleya", c:"wedding", clue:"Kyun karte ho itni zidd"},
+  {t:"O Bedardeya", c:"wedding", clue:"Kyun itna tadpaya"},
+  {t:"Sher Khul Gaye", c:"wedding", clue:"Aaj nachna hai"},
+  {t:"Sahiba", c:"wedding", clue:"Mere humsafar"},
+  {t:"Satranga", c:"wedding", clue:"Tere ishq mein, rang gaye"},
 
   /* Evergreen classics */
   {t:"Kuchh To Log Kahenge", c:"classic", clue:"Logon ka kaam hai kehna"},
@@ -698,18 +720,9 @@ const SONGS = [
   {t:"Dum Maro Dum", c:"classic", clue:"Mit jaye gham"},
   {t:"Kahin Door Jab Din", c:"classic", clue:"Dhal jaye"},
   {t:"Chaudhvin Ka Chand", c:"classic", clue:"Ho jahan bhi"},
-
-  /* Trending */
-  {t:"Apna Bana Le", c:"trending", clue:"Piya mere, piya mere"},
-  {t:"Tere Vaaste", c:"trending", clue:"Falak se main chaand launga"},
-  {t:"Chaleya", c:"trending", clue:"Teri mitti mein mil jaawan"},
-  {t:"Zinda Banda", c:"trending", clue:"Main toh aaya hoon, sabko hilaane"},
-  {t:"Tum Kya Mile", c:"trending", clue:"Jeena hua ab mushkil"},
-  {t:"Ve Kamleya", c:"trending", clue:"Kyun karte ho itni zidd"},
-  {t:"O Bedardeya", c:"trending", clue:"Kyun itna tadpaya"},
-  {t:"Sher Khul Gaye", c:"trending", clue:"Aaj nachna hai"},
-  {t:"Sahiba", c:"trending", clue:"Mere humsafar"},
-  {t:"Satranga", c:"trending", clue:"Tere ishq mein, rang gaye"}
+  {t:"Mera Joota Hai Japani", c:"classic", clue:"Yeh patloon englishtani"},
+  {t:"Awara Hoon", c:"classic", clue:"Yeh galiyon ka"},
+  {t:"Papa Kehte Hain", c:"classic", clue:"Bada naam karega"}
 ];
 
 /* ===================================================================
@@ -833,6 +846,7 @@ const S = {
 let currentScreen = "";
 let lastQuestionRound = -1;
 let lastRevealKey = "";
+let botTimeouts = [];
 
 function setScreen(id){
   if(currentScreen === id) return;
@@ -1237,6 +1251,7 @@ function detachMatch(){
   if(S.unsubMatch){ S.unsubMatch(); S.unsubMatch = null; }
   S.matchId = null; S.match = null;
   lastQuestionRound = -1; lastRevealKey = "";
+  clearBotTimers();
 }
 
 function detachAll(){
@@ -1255,23 +1270,30 @@ function renderMatch(){
     renderLobby(d);
     setScreen("s-lobby");
   }else if(d.status === "countdown"){
+    clearBotTimers();
     setScreen("s-count");
   }else if(d.status === "question"){
-    if(lastQuestionRound !== d.round){ renderQuestion(d); lastQuestionRound = d.round; }
+    if(lastQuestionRound !== d.round){ 
+      renderQuestion(d); 
+      lastQuestionRound = d.round; 
+      scheduleBots(d);
+    }
     else { renderScoreStrip($("#qScores"), d); }
     setScreen("s-question");
   }else if(d.status === "reveal"){
+    clearBotTimers();
     const key = d.round + ":" + (d.roundWinner || "none");
     if(key !== lastRevealKey){ renderReveal(d); lastRevealKey = key; }
     setScreen("s-reveal");
   }else if(d.status === "finished"){
+    clearBotTimers();
     renderFinal(d);
     setScreen("s-final");
   }
 }
 
 /* ===================================================================
-   12.  LOBBY
+   12.  LOBBY + BOT ADDITION
    =================================================================== */
 function renderLobby(d){
   const ids = d.playerIds || [];
@@ -1280,23 +1302,31 @@ function renderLobby(d){
     const p = d.players[uid] || { name:"Player", score:0 };
     const hostTag = uid === d.host ? `<span class="chip" style="padding:3px 9px;font-size:10px">HOST</span>` : "";
     const meTag = uid === S.user.uid ? `<span class="chip" style="padding:3px 9px;font-size:10px;border-color:rgba(255,46,136,.6)">YOU</span>` : "";
+    const botTag = p.isBot ? `<span class="chip" style="padding:3px 9px;font-size:10px;background:rgba(123,47,247,.4);border-color:#7b2ff7">🤖 BOT</span>` : "";
+    
     return `<div class="prow">
       ${avatarHtml(uid, p.name)}
       <div class="grow"><div class="pname">${esc(p.name)}</div>
-        <div class="pmeta"><span class="dot ${isOnline(uid)?"on":"off"}"></span>${isOnline(uid)?"Online":"Offline"}</div></div>
-      ${hostTag}${meTag}
+        <div class="pmeta"><span class="dot ${isOnline(uid)||p.isBot?"on":"off"}"></span>${p.isBot?"AI Player":(isOnline(uid)?"Online":"Offline")}</div></div>
+      ${botTag}${hostTag}${meTag}
     </div>`;
   }).join("");
 
   const isHost = d.host === S.user.uid;
   const enough = ids.length >= 2;
+  
   $("#btnStart").classList.toggle("hidden", !isHost);
   $("#btnStart").disabled = !enough;
   $("#btnStart").textContent = enough ? "Start match (10 rounds)" : "Waiting for players…";
+  
+  const canAddBot = isHost && ids.length < MAX_PLAYERS;
+  $("#btnAddBot").classList.toggle("hidden", !canAddBot);
+  
   $("#lobbyHint").textContent = isHost
-    ? (enough ? "Everyone ready? Start the battle!" : "Invite at least one friend to start.")
+    ? (enough ? "Everyone ready? Start the battle!" : "Invite a friend or add a bot to start.")
     : "Waiting for the host to start the match…";
-  $("#btnInviteMore").textContent = ids.length >= MAX_PLAYERS ? "Lobby full (5/5)" : "➕ Invite more players";
+  
+  $("#btnInviteMore").textContent = ids.length >= MAX_PLAYERS ? "Lobby full (5/5)" : "👥 Invite real players";
   $("#btnInviteMore").disabled = ids.length >= MAX_PLAYERS;
 }
 
@@ -1329,6 +1359,35 @@ $("#btnStart").onclick = async () => {
   }
 };
 
+$("#btnAddBot").onclick = async () => {
+  if(!S.matchId || !S.match || S.match.host !== S.user.uid) return;
+  if(S.match.playerIds.length >= MAX_PLAYERS) return;
+  
+  const btn = $("#btnAddBot");
+  btn.disabled = true;
+  
+  const botNames = ["AIBot", "R2D2", "BollyBot", "Songster", "Melody", "Rhythm", "Beat", "Tune", "Harmony", "Music"];
+  const botName = botNames[Math.floor(Math.random() * botNames.length)] + " " + Math.floor(Math.random() * 99);
+  const botId = "bot_" + Math.random().toString(36).substr(2, 9);
+  
+  try{
+    await runTransaction(db, async (tx) => {
+      const mref = doc(db, "matches", S.matchId);
+      const snap = await tx.get(mref);
+      if(!snap.exists()) return;
+      const m = snap.data();
+      if(m.status !== "lobby" || m.playerIds.length >= MAX_PLAYERS) return;
+      
+      const players = { ...m.players, [botId]: { name: botName, score: 0, isBot: true, joinedAt: Date.now() } };
+      tx.update(mref, { players, playerIds: [...m.playerIds, botId] });
+    });
+  }catch(e){
+    console.warn("Failed to add bot", e);
+  }finally{
+    btn.disabled = false;
+  }
+};
+
 $("#btnInviteMore").onclick = () => {
   renderPlayers();
   setScreen("s-players");
@@ -1347,9 +1406,16 @@ $("#btnLeave").onclick = async () => {
       const ids = (m.playerIds || []).filter(u => u !== S.user.uid);
       const players = { ...m.players };
       delete players[S.user.uid];
+      
       if(ids.length === 0){ tx.delete(mref); return; }
+      
       const patch = { playerIds: ids, players };
-      if(m.host === S.user.uid){ patch.host = ids[0]; patch.hostName = players[ids[0]]?.name || "Player"; }
+      if(m.host === S.user.uid){ 
+        // If host leaves, pass host to next real human if possible
+        const nextHost = ids.find(u => !players[u].isBot) || ids[0];
+        patch.host = nextHost; 
+        patch.hostName = players[nextHost]?.name || "Player"; 
+      }
       tx.update(mref, patch);
     });
     await setDoc(doc(db, "players", S.user.uid), { matchId: null }, { merge: true });
@@ -1362,7 +1428,7 @@ $("#btnLeave").onclick = async () => {
 };
 
 /* ===================================================================
-   13.  QUESTION
+   13.  QUESTION + BOT LOGIC
    =================================================================== */
 function renderQuestion(d){
   const qs = getQuestions(d.seed);
@@ -1455,6 +1521,72 @@ async function submitAnswer(choice, correct){
   });
 }
 
+function clearBotTimers(){
+  botTimeouts.forEach(clearTimeout);
+  botTimeouts = [];
+}
+
+function scheduleBots(d){
+  // Only host runs the bot logic to prevent multiple submissions
+  if(d.host !== S.user.uid) return;
+  if(d.status !== "question") return;
+
+  clearBotTimers();
+
+  const qs = getQuestions(d.seed);
+  const q = qs[d.round];
+
+  const bots = Object.keys(d.players).filter(uid => d.players[uid].isBot);
+  bots.forEach(botId => {
+    // Random delay between 2s and 8.5s
+    const delay = 2000 + Math.random() * 6500;
+    const t = setTimeout(async () => {
+      const currentMatch = S.match;
+      if (!currentMatch || currentMatch.status !== "question" || currentMatch.round !== d.round) return;
+      if (currentMatch.answers?.[d.round]?.[botId]) return;
+
+      const isCorrect = Math.random() < 0.7; // 70% accuracy
+      let choice = q.correct;
+      if (!isCorrect) {
+        const wrongOptions = q.options.map((_, i) => i).filter(i => i !== q.correct);
+        choice = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+      }
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const mref = doc(db, "matches", S.matchId);
+          const snap = await tx.get(mref);
+          if (!snap.exists()) return;
+          const m = snap.data();
+          if (m.status !== "question" || m.round !== d.round || m.roundWinner) return;
+          
+          const round = m.round;
+          const roundAnswers = { ...(m.answers?.[round] || {}) };
+          if (roundAnswers[botId]) return;
+
+          const now = Date.now();
+          roundAnswers[botId] = { choice, correct: isCorrect, at: now };
+          const patch = { answers: { ...(m.answers || {}), [round]: roundAnswers } };
+
+          if (isCorrect) {
+            patch.roundWinner = botId;
+            patch.status = "reveal";
+            patch.revealEndsAt = Timestamp.fromMillis(now + REVEAL_MS);
+            patch.lastWinner = { uid: botId, name: m.players[botId]?.name || "Bot", round };
+            const players = { ...m.players };
+            players[botId] = { ...players[botId], score: (players[botId]?.score || 0) + 1 };
+            patch.players = players;
+          }
+          tx.update(mref, patch);
+        });
+      } catch (e) {
+        console.warn("Bot answer failed", e);
+      }
+    }, delay);
+    botTimeouts.push(t);
+  });
+}
+
 /* ===================================================================
    14.  REVEAL
    =================================================================== */
@@ -1483,7 +1615,7 @@ function renderReveal(d){
    =================================================================== */
 function sortedPlayers(d){
   return Object.entries(d.players || {})
-    .map(([uid, p]) => ({ uid, name: p.name, score: p.score || 0 }))
+    .map(([uid, p]) => ({ uid, name: p.name, score: p.score || 0, isBot: p.isBot }))
     .sort((a, b) => b.score - a.score || String(a.name).localeCompare(String(b.name)));
 }
 
@@ -1492,7 +1624,7 @@ function renderScoreStrip(el, d){
   const arr = sortedPlayers(d);
   el.innerHTML = arr.map((p, i) => `
     <div class="chip ${p.uid === S.user.uid ? "me" : ""} ${i === 0 && p.score > 0 ? "leader" : ""}">
-      <span>${esc(p.name)}</span><span class="pts">${p.score}</span>
+      <span>${esc(p.name)} ${p.isBot ? "🤖" : ""}</span><span class="pts">${p.score}</span>
     </div>`).join("");
 }
 
@@ -1504,7 +1636,7 @@ function renderScoreList(el, d, showMedals = true){
     return `<div class="sline ${i === 0 && p.score > 0 ? "first" : ""}">
       <span class="rank ${i === 0 ? "gold" : ""}">${medal}</span>
       ${avatarHtml(p.uid, p.name, 34)}
-      <span style="font-weight:700">${esc(p.name)}${p.uid === S.user.uid ? ' <span class="muted" style="font-size:11px">(you)</span>' : ""}</span>
+      <span style="font-weight:700">${esc(p.name)}${p.isBot ? " 🤖" : ""}${p.uid === S.user.uid ? ' <span class="muted" style="font-size:11px">(you)</span>' : ""}</span>
       <span class="sc">${p.score}</span>
     </div>`;
   }).join("");
@@ -1833,10 +1965,10 @@ $("#btnResume").onclick = () => {
 $("#btnHow").onclick = () => {
   alert(
     "HOW TO PLAY — SONG BATTLE\n\n" +
-    "1. Tap MATCH, then invite 1–4 friends with 'Ask to Play'.\n" +
+    "1. Tap MATCH, then invite friends or add AI Bots.\n" +
     "2. Once at least 2 players are in the lobby, the host starts the match.\n" +
     "3. After a 3–2–1 countdown, 10 questions follow.\n" +
-    "4. Each question shows a short opening line and 5 song titles.\n" +
+    "4. Each question shows a famous opening line and 5 song titles.\n" +
     "5. You have 10 seconds. The FIRST correct answer wins the round (+1 point).\n" +
     "6. Wrong answers score nothing, and you cannot change your answer.\n" +
     "7. If nobody is correct in 10 seconds, no point is awarded.\n" +
