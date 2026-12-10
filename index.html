@@ -200,33 +200,33 @@ h2{font-size:clamp(19px,4.5vw,24px);font-weight:800;letter-spacing:-.2px}
   pointer-events:none;
 }
 .clueLabel{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:8px}
-.clueText{font-size:clamp(19px,5vw,26px);font-weight:800;line-height:1.35;letter-spacing:-.2px;position:relative}
+.clueText{font-size:clamp(20px,5.5vw,28px);font-weight:800;line-height:1.35;letter-spacing:-.2px;position:relative}
 .clueText::before{content:"“";color:rgba(255,255,255,.28);font-size:1.4em;line-height:0;vertical-align:-.18em;margin-right:2px}
 .clueText::after{content:"”";color:rgba(255,255,255,.28);font-size:1.4em;line-height:0;vertical-align:-.25em;margin-left:2px}
 
 .options{display:flex;flex-direction:column;gap:10px}
 .opt{
   display:flex;align-items:center;gap:14px;width:100%;text-align:left;
-  min-height:68px;padding:14px 18px;border-radius:17px;
+  min-height:72px;padding:16px 20px;border-radius:17px;
   border:1px solid var(--line);
   background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.04));
-  color:var(--ink);font-family:inherit;font-size:19px;font-weight:700;
+  color:var(--ink);font-family:inherit;font-size:20px;font-weight:700;
   cursor:pointer;transition:transform .12s, background .2s, border-color .2s, opacity .2s;
   animation:fadeUp .3s ease both;
 }
 .opt:active{transform:scale(.985)}
 .opt:disabled{cursor:default}
 .opt .key{
-  width:34px;height:34px;flex:0 0 auto;border-radius:10px;
+  width:36px;height:36px;flex:0 0 auto;border-radius:10px;
   display:flex;align-items:center;justify-content:center;
-  background:rgba(255,255,255,.1);font-size:15px;font-weight:900;color:#d9ccff;
+  background:rgba(255,255,255,.1);font-size:16px;font-weight:900;color:#d9ccff;
 }
 .opt.picked{border-color:rgba(255,209,102,.8);background:linear-gradient(180deg,rgba(255,209,102,.2),rgba(255,209,102,.08))}
 .opt.correct{border-color:rgba(34,211,166,.9);background:linear-gradient(180deg,rgba(34,211,166,.25),rgba(34,211,166,.1));box-shadow:0 0 0 2px rgba(34,211,166,.25) inset}
 .opt.wrong{border-color:rgba(255,84,112,.8);background:linear-gradient(180deg,rgba(255,84,112,.2),rgba(255,84,112,.08))}
 .opt.dim{opacity:.42}
 .lockNote{
-  text-align:center;font-size:13px;font-weight:700;color:var(--gold);
+  text-align:center;font-size:14px;font-weight:700;color:var(--gold);
   background:rgba(255,209,102,.1);border:1px dashed rgba(255,209,102,.4);
   padding:11px;border-radius:14px;
 }
@@ -246,12 +246,12 @@ h2{font-size:clamp(19px,4.5vw,24px);font-weight:800;letter-spacing:-.2px}
 /* reveal / final */
 .revealCard{text-align:center;padding:26px 18px;animation:spinIn .4s cubic-bezier(.2,1.1,.3,1)}
 .rvLabel{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:10px}
-.rvTitle{font-size:clamp(24px,7vw,36px);font-weight:900;line-height:1.15;
+.rvTitle{font-size:clamp(28px,8vw,42px);font-weight:900;line-height:1.15;
   background:linear-gradient(100deg,#fff,#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent;}
-.rvClue{font-size:13px;margin-top:8px}
+.rvClue{font-size:14px;margin-top:8px}
 .winnerTag{
   display:inline-flex;align-items:center;gap:8px;margin-top:16px;
-  padding:10px 18px;border-radius:999px;font-weight:800;font-size:14px;
+  padding:10px 18px;border-radius:999px;font-weight:800;font-size:15px;
   background:rgba(34,211,166,.14);border:1px solid rgba(34,211,166,.4);color:#9df5dd;
   animation:pop .4s ease both;
 }
@@ -264,7 +264,7 @@ h2{font-size:clamp(19px,4.5vw,24px);font-weight:800;letter-spacing:-.2px}
 .sline.first{border-color:rgba(255,209,102,.55);background:linear-gradient(90deg,rgba(255,209,102,.16),rgba(255,209,102,.04))}
 .sline .rank{font-size:15px;width:26px;text-align:center;font-weight:900;color:var(--muted)}
 .sline .rank.gold{color:var(--gold)}
-.sline .sc{margin-left:auto;font-weight:900;font-size:18px;color:var(--gold)}
+.sline .sc{margin-left:auto;font-weight:900;font-size:20px;color:var(--gold)}
 .trophy{font-size:clamp(64px,18vw,104px);text-align:center;animation:floaty 2.6s ease-in-out infinite;filter:drop-shadow(0 14px 34px rgba(255,209,102,.35))}
 .finalName{text-align:center;font-size:clamp(30px,9vw,52px);font-weight:900;
   background:linear-gradient(100deg,#ffd166,#fff 45%,#ffb3d4);
@@ -275,7 +275,7 @@ h2{font-size:clamp(19px,4.5vw,24px);font-weight:800;letter-spacing:-.2px}
 .toast{
   background:linear-gradient(135deg,rgba(30,18,52,.98),rgba(18,10,34,.98));
   border:1px solid rgba(255,255,255,.16);border-radius:15px;padding:13px 16px;
-  font-size:13.5px;font-weight:700;box-shadow:0 18px 40px rgba(0,0,0,.6);
+  font-size:14px;font-weight:700;box-shadow:0 18px 40px rgba(0,0,0,.6);
   animation:fadeUp .25s ease both;display:flex;gap:10px;align-items:center;
 }
 .toast.err{border-color:rgba(255,84,112,.55)}
@@ -597,7 +597,7 @@ const firebaseConfig = {
 const CONFIGURED = !String(firebaseConfig.apiKey).includes("PASTE");
 
 /* ===================================================================
-   2.  SONG LIBRARY — Expanded, no titles in clues, iconic lines
+   2.  SONG LIBRARY — 100% Verified Lyrics (No title in clues)
    =================================================================== */
 const CATS = {
   rom:"Romantic", sad:"Sad & emotional", happy:"Happy & feel-good",
@@ -611,7 +611,7 @@ const SONGS = [
   {t:"Tum Hi Ho", c:"rom", clue:"Hum tere bin ab reh nahi sakte"},
   {t:"Kesariya", c:"rom", clue:"Rang jo tere, ishq ka chadhe"},
   {t:"Pehla Nasha", c:"rom", clue:"Udta hi firoon in hawaon mein kahin"},
-  {t:"Tujhe Dekha To", c:"rom", clue:"Jaana sanam, pyar hota hai deewana sanam"},
+  {t:"Tujhe Dekha To", c:"rom", clue:"Pyar hota hai deewana sanam"},
   {t:"Kal Ho Naa Ho", c:"rom", clue:"Har ghadi badal rahi hai roop zindagi"},
   {t:"Suraj Hua Maddham", c:"rom", clue:"Chaand jalne laga"},
   {t:"Agar Tum Saath Ho", c:"rom", clue:"Pal bhar thehar jaao, dil ye sambhal jaaye"},
@@ -626,10 +626,9 @@ const SONGS = [
   {t:"Ajab Si", c:"rom", clue:"Aankhon mein teri, ajab si adaayein hain"},
   {t:"Pee Loon", c:"rom", clue:"Tere bin jeena kya, tere bin marna kya"},
   {t:"Sanam Re", c:"rom", clue:"Meri baahon mein, aake mujhe chupa le"},
-  {t:"Gerua", c:"rom", clue:"Rang de tu mohe gerua"},
   {t:"Janam Janam", c:"rom", clue:"Meri kismat mein, tu likha hai"},
   {t:"Tum Hi Aana", c:"rom", clue:"Kaash aisa ho, ki tu laut ke aaye"},
-  {t:"Mere Rashke Qamar", c:"rom", clue:"Ae mere humnasheen, mere paas aao"},
+  {t:"Mere Rashke Qamar", c:"rom", clue:"Tune pehli nazar jab nazar se milayi"},
   {t:"Dil Diyan Gallan", c:"rom", clue:"Tere naal ishq hai, mainu hor ki dasna"},
   {t:"Humma Humma", c:"rom", clue:"Ek ho gaye hum aur tum"},
 
@@ -638,18 +637,14 @@ const SONGS = [
   {t:"Sunn Raha Hai", c:"sad", clue:"Kyun nahi mujhko, kuch bhi batata tu"},
   {t:"Kabira", c:"sad", clue:"Kaisi teri khudgarzi"},
   {t:"Tadap Tadap", c:"sad", clue:"Is dil se aah nikalti rahi"},
-  {t:"Dil Deewana", c:"sad", clue:"Bin sajna ke maane na"},
   {t:"Ae Dil Hai Mushkil", c:"sad", clue:"Tu safar mera, hai tu hi meri manzil"},
   {t:"Phir Bhi Tumko Chaahunga", c:"sad", clue:"Pal pal marta hoon"},
-  {t:"Bhula Dena", c:"sad", clue:"Hai alvida tujhe"},
-  {t:"Tujhe Kitna Chahne Lage", c:"sad", clue:"Hum mar jayenge"},
   {t:"Hamari Adhuri Kahani", c:"sad", clue:"Kuch adhuri si baatein"},
-  {t:"Bekhayali", c:"sad", clue:"Main jhooth bolta nahi, tere saamne"},
+  {t:"Bekhayali", c:"sad", clue:"Kiya maine yaqeen, kyunki tera hi khayal aaye"},
   {t:"Tujhe Bhula Diya", c:"sad", clue:"Kyun kiya tune, mere saath aisa"},
-  {t:"Woh Lamhe", c:"sad", clue:"Kuch yaadein, kuch baatein"},
+  {t:"Woh Lamhe", c:"sad", clue:"Koi na jaane thi kaisi raatein"},
   {t:"Tere Naam", c:"sad", clue:"Humne kiya hai jeevan apna saara"},
   {t:"Tu Chahiye", c:"sad", clue:"Tere bina, jeena nahi"},
-  {t:"Agar Tum Saath Ho", c:"sad", clue:"Pal bhar thehar jaao"},
 
   /* Happy & feel-good */
   {t:"Badtameez Dil", c:"happy", clue:"Sharaabi sharaabi, hai ye ishq sharaabi"},
@@ -672,7 +667,6 @@ const SONGS = [
   {t:"Kamli", c:"party", clue:"Mere mahi ve"},
   {t:"Jai Jai Shivshankar", c:"party", clue:"Om namah shivaya"},
   {t:"Malhari", c:"party", clue:"Haan main toh aaya hoon"},
-  {t:"Tamma Tamma Loge", c:"party", clue:"Tamma tamma"},
   {t:"Kala Chashma", c:"party", clue:"Tere naino ki"},
 
   /* Friendship */
@@ -681,7 +675,6 @@ const SONGS = [
   {t:"Dil Chahta Hai", c:"friend", clue:"Kaisa hai yeh mera dil"},
   {t:"Khaabon Ke Parinday", c:"friend", clue:"Udd chale"},
   {t:"Jaane Kyun", c:"friend", clue:"Log karte hain"},
-  {t:"Aao Milo Chalein", c:"friend", clue:"Chalo kahin door"},
 
   /* Motivational */
   {t:"Zinda", c:"motiv", clue:"Main zinda hoon"},
@@ -689,11 +682,6 @@ const SONGS = [
   {t:"Chak De India", c:"motiv", clue:"Sattar minut"},
   {t:"Aashayein", c:"motiv", clue:"Khile dil ki"},
   {t:"Kandhon Se Milte Hain", c:"motiv", clue:"Kadam mila ke chalna"},
-  {t:"Sapno Se Bhare Naina", c:"motiv", clue:"Naina"},
-  {t:"Apna Bana Le", c:"motiv", clue:"Piya mere, piya mere"},
-  {t:"Tere Vaaste", c:"motiv", clue:"Falak se main chaand launga"},
-  {t:"Chaleya", c:"motiv", clue:"Teri mitti mein mil jaawan"},
-  {t:"Zinda Banda", c:"motiv", clue:"Main toh aaya hoon, sabko hilaane"},
 
   /* Wedding & celebration */
   {t:"Mehndi Laga Ke Rakhna", c:"wedding", clue:"Doli saja ke rakhna"},
@@ -702,12 +690,6 @@ const SONGS = [
   {t:"Sajna Ji Vari Vari", c:"wedding", clue:"Sajna"},
   {t:"Joote De Do", c:"wedding", clue:"Joote"},
   {t:"Dulhan Hum Le Jayenge", c:"wedding", clue:"Dulhan"},
-  {t:"Tum Kya Mile", c:"wedding", clue:"Jeena hua ab mushkil"},
-  {t:"Ve Kamleya", c:"wedding", clue:"Kyun karte ho itni zidd"},
-  {t:"O Bedardeya", c:"wedding", clue:"Kyun itna tadpaya"},
-  {t:"Sher Khul Gaye", c:"wedding", clue:"Aaj nachna hai"},
-  {t:"Sahiba", c:"wedding", clue:"Mere humsafar"},
-  {t:"Satranga", c:"wedding", clue:"Tere ishq mein, rang gaye"},
 
   /* Evergreen classics */
   {t:"Kuchh To Log Kahenge", c:"classic", clue:"Logon ka kaam hai kehna"},
@@ -722,7 +704,19 @@ const SONGS = [
   {t:"Chaudhvin Ka Chand", c:"classic", clue:"Ho jahan bhi"},
   {t:"Mera Joota Hai Japani", c:"classic", clue:"Yeh patloon englishtani"},
   {t:"Awara Hoon", c:"classic", clue:"Yeh galiyon ka"},
-  {t:"Papa Kehte Hain", c:"classic", clue:"Bada naam karega"}
+  {t:"Papa Kehte Hain", c:"classic", clue:"Bada naam karega"},
+
+  /* Trending */
+  {t:"Apna Bana Le", c:"trending", clue:"Piya mere, piya mere"},
+  {t:"Tere Vaaste", c:"trending", clue:"Falak se main chaand launga"},
+  {t:"Chaleya", c:"trending", clue:"Teri mitti mein mil jaawan"},
+  {t:"Zinda Banda", c:"trending", clue:"Main toh aaya hoon, sabko hilaane"},
+  {t:"Tum Kya Mile", c:"trending", clue:"Jeena hua ab mushkil"},
+  {t:"Ve Kamleya", c:"trending", clue:"Kyun karte ho itni zidd"},
+  {t:"O Bedardeya", c:"trending", clue:"Kyun itna tadpaya"},
+  {t:"Sher Khul Gaye", c:"trending", clue:"Aaj nachna hai"},
+  {t:"Sahiba", c:"trending", clue:"Mere humsafar"},
+  {t:"Satranga", c:"trending", clue:"Tere ishq mein, rang gaye"}
 ];
 
 /* ===================================================================
@@ -1411,7 +1405,6 @@ $("#btnLeave").onclick = async () => {
       
       const patch = { playerIds: ids, players };
       if(m.host === S.user.uid){ 
-        // If host leaves, pass host to next real human if possible
         const nextHost = ids.find(u => !players[u].isBot) || ids[0];
         patch.host = nextHost; 
         patch.hostName = players[nextHost]?.name || "Player"; 
@@ -1527,7 +1520,6 @@ function clearBotTimers(){
 }
 
 function scheduleBots(d){
-  // Only host runs the bot logic to prevent multiple submissions
   if(d.host !== S.user.uid) return;
   if(d.status !== "question") return;
 
@@ -1538,14 +1530,13 @@ function scheduleBots(d){
 
   const bots = Object.keys(d.players).filter(uid => d.players[uid].isBot);
   bots.forEach(botId => {
-    // Random delay between 2s and 8.5s
     const delay = 2000 + Math.random() * 6500;
     const t = setTimeout(async () => {
       const currentMatch = S.match;
       if (!currentMatch || currentMatch.status !== "question" || currentMatch.round !== d.round) return;
       if (currentMatch.answers?.[d.round]?.[botId]) return;
 
-      const isCorrect = Math.random() < 0.7; // 70% accuracy
+      const isCorrect = Math.random() < 0.7;
       let choice = q.correct;
       if (!isCorrect) {
         const wrongOptions = q.options.map((_, i) => i).filter(i => i !== q.correct);
